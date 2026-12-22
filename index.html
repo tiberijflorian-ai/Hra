@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<title>Maty servisák</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="Maty servisák, dětská hra na tablet pro 3 až 6 let, která oslovuje hráče jménem Maty a nechá ho hledat závady a opravovat je. Obsahuje deset miniher: robot, autíčko, dinosaurus, pejsek, vláček, raketa, hasiči, bagr, zmrzlina a piano. Ovládá se ťukáním na velké obrázky a mluví česky, číst není potřeba. Rodiče mají přehled hraní.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="theme-color" content="#8CC4E2">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Maty servisák">
+<style>
+@font-face{font-family:"Baloo 2";font-weight:700;font-display:swap;src:url(baloo2-ext.woff2) format("woff2");unicode-range:U+0100-02FF,U+1E00-1EFF}
+@font-face{font-family:"Baloo 2";font-weight:700;font-display:swap;src:url(baloo2.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F}
+:root{color-scheme:light}
+*{box-sizing:border-box}
+html,body{height:100%;overscroll-behavior:none}
+.t{font:700 80px 'Baloo 2',system-ui,sans-serif;text-anchor:middle;fill:#fff;stroke:#1B2A4E;stroke-width:16;stroke-linejoin:round;paint-order:stroke}
+body{margin:0;overflow:hidden;background:#CDE8F7;color:#1B2A4E;font:500 17px/1.45 "Baloo 2",system-ui,sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#s{display:block;width:100%;height:100%;touch-action:none;-webkit-tap-highlight-color:transparent}
+.o{stroke:#1B2A4E;stroke-width:9;stroke-linecap:round;stroke-linejoin:round}
+.b{cursor:pointer;outline:none}
+.b>g{transition:transform .15s;transform-box:fill-box;transform-origin:center}
+.b:active>g{transform:scale(.94)}
+.b:focus-visible>g{filter:drop-shadow(0 0 0 #fff) drop-shadow(0 0 7px #fff)}
+.p,.d,.w,.pop{transform-box:fill-box;transform-origin:center}
+.p{animation:p 1.6s ease-in-out infinite}@keyframes p{50%{transform:scale(1.07)}}
+.d{transform-origin:50% 95%;animation:d 1.2s ease-in-out infinite}@keyframes d{25%{transform:rotate(-4deg)}75%{transform:rotate(4deg)}}
+.w{animation:w .4s}@keyframes w{25%{transform:translateX(-12px)}75%{transform:translateX(12px)}}
+.pop{animation:pop .35s ease-out}@keyframes pop{from{transform:scale(.4)}70%{transform:scale(1.12)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#cap{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);max-width:88vw;background:#fff;border:3px solid #1B2A4E;border-radius:18px;padding:6px 18px;font-size:19px;font-weight:700;text-align:center;pointer-events:none}
+@media(max-width:600px),(max-height:500px){#cap{font-size:14px;bottom:6px;padding:2px 12px;border-width:2px;width:max-content}#r{padding:14px}#r th,#r td{font-size:13px;padding:5px 2px}}
+#cap{bottom:calc(8px + env(safe-area-inset-bottom,0px))}
+#cap:empty{display:none}
+#r{position:fixed;inset:0;margin:auto;width:min(560px,92vw);max-height:90vh;overflow:auto;border:5px solid #1B2A4E;border-radius:26px;background:#fff;color:#1B2A4E;padding:20px 24px;user-select:text}
+#r::backdrop{background:rgba(27,42,78,.6)}
+#r h2{margin:0 0 4px;font-size:28px;line-height:1.1}
+#r p{margin:6px 0}
+#r table{width:100%;border-collapse:collapse;margin:12px 0;font-variant-numeric:tabular-nums}
+#r th,#r td{text-align:right;padding:7px 4px;border-bottom:2px solid #CDE8F7}#r th:first-child,#r td:first-child{text-align:left}
+#r button{font:inherit;font-weight:700;min-height:46px;padding:0 18px;border:3px solid #1B2A4E;border-radius:14px;background:#FFC931;color:#1B2A4E;cursor:pointer;margin:4px 6px 4px 0}
+#r button.n{background:#fff}
+</style>
+</head>
+<body>
+<svg id="s" viewBox="0 0 1180 820" role="group" aria-label="Maty servisák"></svg>
+<div id="cap" aria-live="polite"></div>
+<dialog id="r" aria-labelledby="rh">
+<h2 id="rh">Pro rodiče</h2>
+<p>Co dítě bavilo a kde tápalo. Údaje zůstávají jen v tomto zařízení.</p>
+<div id="rt"></div>
+<p id="rv"></p>
+<button id="bz" type="button"></button><button id="bn" type="button" class="n">Vynulovat</button><button id="bx" type="button" class="n">Zpět do hry</button>
+</dialog>
+<script>
+{
+const $=i=>document.getElementById(i), S=$('s'), K='#1B2A4E';
+const calm=matchMedia('(prefers-reduced-motion: reduce)');
+const rnd=n=>Math.floor(Math.random()*n);
+const mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+
+/* ---------- uložené údaje ---------- */
+const NAMES={robot:'Robot',car:'Autíčko',dino:'Dinosaurus',dog:'Pejsek',train:'Vláček',rocket:'Raketa',hose:'Hasiči',digger:'Bagr',ice:'Zmrzlina',piano:'Piano'};
+const zero=()=>Object.fromEntries([...Object.keys(NAMES).map(g=>[g,{n:0,ok:0,miss:0,t:0}]),['mute',false]]);
+let st=zero();
+try{st=Object.assign(st,JSON.parse(localStorage.getItem('servisak')||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem('servisak',JSON.stringify(st))}catch(e){}};
+
+/* ---------- hlas a zvuky ---------- */
+const synth=window.speechSynthesis;
+let voice=null,line='';
+const findVoice=()=>{try{voice=synth.getVoices().find(v=>/^cs/i.test(v.lang))||null}catch(e){}};
+findVoice(); if(synth&&synth.addEventListener)synth.addEventListener('voiceschanged',findVoice);
+function say(t){
+  line=t; findVoice();
+  const can=voice&&!st.mute;
+  $('cap').textContent=can?'':t;           // bez českého hlasu se text ukáže dospělému
+  try{synth.cancel(); if(can){const u=new SpeechSynthesisUtterance(t);u.voice=voice;u.lang=voice.lang;u.rate=.92;u.pitch=1.15;synth.speak(u)}}catch(e){}
+}
+let ac;
+function tone(list,type='triangle',vol=.16){
+  if(st.mute)return;
+  try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume();
+    list.forEach(([f,at,len])=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+at;o.type=type;o.frequency.value=f;
+      g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+len);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+len)})}catch(e){}
+}
+const snd={ok:()=>tone([[523,0,.18],[784,.1,.25]]),no:()=>tone([[220,0,.2],[185,.12,.25]],'sine'),found:()=>tone([[392,0,.15],[523,.12,.15],[659,.24,.3]]),
+  win:()=>tone([[523,0,.2],[659,.14,.2],[784,.28,.2],[1047,.42,.6]]),rub:()=>tone([[900+rnd(300),0,.06]],'sine',.06),water:()=>tone([[300,0,.2],[360,.15,.2],[420,.3,.2],[480,.45,.3]],'sine')};
+
+/* ---------- kreslení ---------- */
+const act={};
+let P=false,W=1180,H=820;
+function size(){const p=innerHeight>innerWidth,c=p!==P;P=p;W=P?820:1180;H=P?1180:820;S.setAttribute('viewBox',`0 0 ${W} ${H}`);return c}
+size();
+const bg=(sky,floor,y)=>`<rect x="-4000" y="-4000" width="9000" height="9000" fill="${sky}"/>`+(floor?`<rect x="-4000" y="${y}" width="9000" height="5000" fill="${floor}"/><rect x="-4000" y="${y}" width="9000" height="15" fill="${K}"/>`:'');
+const at=(x,y,s,k=1)=>`<g transform="translate(${x} ${y}) scale(${k})">${s}</g>`;
+const btn=(a,x,y,label,s,cls='')=>`<g class="b" role="button" tabindex="0" aria-label="${label}" data-a="${a}" transform="translate(${x} ${y})"><g class="${cls}">${s}</g></g>`;
+const round=(r,fill,ic)=>`<circle r="${r}" fill="${fill}" class="o"/>${ic}`;
+const card=(w,h,fill)=>`<rect x="${-w/2}" y="${-h/2}" width="${w}" height="${h}" rx="36" fill="${fill}" class="o"/>`;
+const spk=(x=86,y=86)=>btn('again',x,y,'Zopakovat',round(50,'#8CC4E2',`<g fill="none" stroke="${K}" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"><path d="M-22-9v18h12L4 21v-42L-10-9z" fill="#fff"/><path d="M13-10q7 10 0 20M22-18q12 18 0 36"/></g>`));
+const home=()=>btn('home',W-86,86,'Domů',round(50,'#fff',`<path d="M-26 0 0-24 26 0M-18-4V24H18V-4" fill="none" class="o" stroke-width="7"/>`));
+const arrow='<path d="M-34 0H32M8-26 34 0 8 26" fill="none" class="o" style="stroke-width:15"/>';
+const lens='<circle cx="-13" cy="-13" r="34" fill="#fff" class="o" style="stroke-width:13"/><path d="M14 14 46 46" class="o" style="stroke-width:20"/>';
+const loop='<path d="M30-16A34 34 0 1 0 34 6M34-36v22H12" fill="none" class="o" style="stroke-width:12"/>';
+const check=(x,y)=>at(x,y,`<g class="pop"><circle r="36" fill="#1E9E8A" class="o"/><path d="M-16 1-4 13 18-12" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></g>`);
+const starP=r=>'M'+[...Array(10)].map((_,i)=>{const a=-Math.PI/2+i*Math.PI/5,q=i%2?r*.45:r;return (q*Math.cos(a)).toFixed(1)+' '+(q*Math.sin(a)).toFixed(1)}).join('L')+'Z';
+const shape=(k,r,fill,sw=7)=>{const c=`fill="${fill}" class="o" style="stroke-width:${sw}"`;return k==='kruh'?`<circle r="${r*.85}" ${c}/>`:k==='ctverec'?`<rect x="${-r*.8}" y="${-r*.8}" width="${r*1.6}" height="${r*1.6}" rx="4" ${c}/>`:k==='hvezda'?`<path d="${starP(r*1.12)}" ${c}/>`:`<path d="M0 ${-r}L${r} ${r*.8}H${-r}Z" ${c}/>`};
+
+function robot(on){
+  const arm=on?'M76 300Q30 270 26 206M324 300Q370 270 374 206':'M76 300Q34 340 40 396M324 300Q366 340 360 396';
+  return `<ellipse cx="200" cy="504" rx="150" ry="14" fill="${K}" opacity=".35"/><g class="o">
+  <path d="${on?'M200 62V34':'M200 62Q196 36 176 28'}" fill="none"/><circle cx="${on?200:170}" cy="${on?22:26}" r="14" fill="${on?'#fff':'#B9C6DC'}"/>
+  <path d="${arm}" fill="none" stroke-width="34" style="stroke-width:34"/><path d="${arm}" fill="none" stroke="#FFC931" style="stroke:#FFC931;stroke-width:18"/>
+  <rect x="118" y="430" width="52" height="56" fill="#FFC931"/><rect x="230" y="430" width="52" height="56" fill="#FFC931"/>
+  <rect x="96" y="470" width="90" height="34" rx="17" fill="#FF8A3D"/><rect x="214" y="470" width="90" height="34" rx="17" fill="#FF8A3D"/>
+  <rect x="172" y="220" width="56" height="40" fill="#B9C6DC"/><rect x="54" y="118" width="34" height="62" rx="12" fill="#FFC931"/><rect x="312" y="118" width="34" height="62" rx="12" fill="#FFC931"/>
+  <rect x="78" y="62" width="244" height="170" rx="54" fill="#FF8A3D"/><rect x="108" y="92" width="184" height="110" rx="36" fill="${on?'#CFF5FF':'#26365F'}"/>
+  <rect x="70" y="250" width="260" height="190" rx="48" fill="#FF8A3D"/><circle cx="200" cy="342" r="48" fill="${on?'#FFF3C4':'#7C8BA8'}"/></g>
+  ${on?`<g fill="${K}"><ellipse cx="152" cy="134" rx="13" ry="17"/><ellipse cx="248" cy="134" rx="13" ry="17"/><path d="M168 158h64q-4 32-32 32t-32-32z"/></g>`:'<path d="M136 140q16 12 32 0M232 140q16 12 32 0M180 180q20-16 40 0" fill="none" stroke="#A9B8D6" stroke-width="9" stroke-linecap="round"/>'}
+  <path d="M184 332a18 18 0 1 1 32 0q-6 8-6 16h-20q0-8-6-16zM192 362h16" fill="${on?'#FFC931':'none'}" class="o" style="stroke-width:7"/>`;
+}
+/* díl robota: kind, tvar, bad */
+function part(kind,sh,bad,ghost){
+  const f=c=>ghost?'none':c, dash=ghost?'stroke-dasharray="4 18" style="stroke:#A9B8D6"':'';
+  if(kind==='baterie')return `<rect x="-23" y="-88" width="46" height="24" rx="6" fill="${f('#B9C6DC')}" class="o" ${dash}/><rect x="-56" y="-66" width="112" height="146" rx="18" fill="${f(bad?'#fff':'#1E9E8A')}" class="o" ${dash}/>${bad?'<rect x="-44" y="48" width="88" height="20" rx="6" fill="#E4572E"/>':''}${at(0,4,shape(sh,30,ghost?'#FFC931':'#fff'))}`;
+  if(kind==='zarovka')return `<path d="M-28 34Q-62 6-62-28a62 62 0 0 1 124 0q0 34-34 62z" fill="${f(bad?'#8B96AD':'#FFE07A')}" class="o" ${dash}/><path d="M-27 36h54v20q0 14-27 30-27-16-27-30z" fill="${f('#B9C6DC')}" class="o" ${dash}/>${bad?'<path d="M-40-66-14-44-30-24-6-6" fill="none" class="o" style="stroke-width:7"/>':''}${at(bad?16:0,-24,shape(sh,bad?20:28,ghost?'#FFC931':'#fff'))}`;
+  const p=bad?'M-66 0C-50-70-34-60-24-30M22 34C34 70 50 60 66 0':'M-66 0C-50-90-10-80 0 0S50 90 66 0';
+  return (ghost?`<path d="${p}" fill="none" stroke="#A9B8D6" stroke-width="10" stroke-dasharray="4 22" stroke-linecap="round"/>`:`<path d="${p}" fill="none" class="o" style="stroke-width:32"/><path d="${p}" fill="none" stroke="#E4572E" stroke-width="15" stroke-linecap="round"/>`)+at(-68,4,shape(sh,27,ghost?'#FFC931':'#fff'))+at(68,4,shape(sh,27,ghost?'#FFC931':'#fff'))+(bad?`<path d="M-4-34 6-60M14-22 36-40M-20 20-36 42" class="o"/>`:'');
+}
+const dinoHead=ok=>`<g class="o"><path d="M20 146V60q0-42 42-42h42q40 0 40 32 0 22-30 22H88v10h40q10 0 10 11t-12 11H92v42z" fill="#1E9E8A" style="stroke-width:7"/><path d="M96 73l7 12 7-12zM118 73l7 11 7-13z" fill="#fff" style="stroke-width:5"/><path d="M20 66 6 74l14 10M20 98l-14 8 14 10" fill="#FFC931" style="stroke-width:7"/></g>${ok?`<path d="M66 46q10-14 20 0" fill="none" class="o" style="stroke-width:7"/>`:`<circle cx="76" cy="44" r="8" fill="${K}"/><path d="M62 30l20-6" class="o" style="stroke-width:6"/>`}<circle cx="126" cy="42" r="3" fill="${K}"/>`;
+const truck=`<g class="o" style="stroke-width:5"><path d="M10 64h92V44h24q8 0 12 8l12 28v40H10z" fill="#E4572E"/><path d="M114 56h12l10 26h-22z" fill="#fff"/><path d="M12 48 92 26M18 60 96 38M32 43l5 12M54 37l5 12M76 31l5 12" fill="none"/><rect x="108" y="34" width="16" height="10" rx="4" fill="#8CC4E2"/><circle cx="42" cy="124" r="16" fill="#B9C6DC"/><circle cx="118" cy="124" r="16" fill="#B9C6DC"/></g>`;
+
+const COL=['#E4572E','#FFC931','#1E9E8A','#FF8A3D'];
+const maty=(x,y,size)=>`<text class="t" x="${x}" y="${y}" style="font-size:${size}px;stroke-width:${size*.2}px">${[...'Maty'].map((c,i)=>`<tspan fill="${COL[i]}" style="fill:${COL[i]}">${c}</tspan>`).join('')}</text>`;
+/* ---------- řízení obrazovek ---------- */
+let lastKind='',scr='menu',G={},tick=0,started=0;
+function draw(html){const f=document.activeElement?.dataset?.a;S.innerHTML=html;if(f)S.querySelector(`[data-a="${f}"]`)?.focus()}
+const later=(ms,fn)=>{const t=tick;setTimeout(()=>{if(t===tick)fn()},ms)};
+const miss=()=>{st[scr].miss++;save();snd.no()};
+function go(name){tick++;scr=name;G={};if(NAMES[name]){st[name].n++;started=Date.now();save()}views[name]()}
+function win(){st[scr].ok++;st[scr].t+=Date.now()-started;save();const g=scr;tick++;scr='win';G={g};views.win();snd.win()}
+act.again=()=>say(line);
+act.home=()=>go('menu');
+act.play=g=>go(g);
+act.hi=()=>{go('menu');snd.ok();say('Ahoj, Maty! Kdo potřebuje opravit? Vyber si.')};
+
+/* ---------- společné pomůcky pro obě orientace ---------- */
+const row=i=>P?[150+i*260,950]:[250+i*340,600];
+const opt=(a,i,label,s,cls,out)=>btn(a,...row(i),label,`<g transform="scale(${P?.86:1})" opacity="${out?.35:1}">${card(290,270,'#fff')}${s}</g>`,cls||'');
+const pc=()=>P?[410,460]:[590,216];
+const pick3=()=>bg('#CDE8F7','#2A4B8D',P?770:430);
+const frame=s=>at(...pc(),`<rect x="-290" y="-175" width="580" height="350" rx="60" fill="#FF8A3D" class="o"/><rect x="-244" y="-129" width="488" height="258" rx="36" fill="#26365F" class="o"/>`+s);
+const bar=()=>spk()+home();
+const glide=(ms,step,done)=>{const t=tick,t0=performance.now(),d=calm.matches?1:ms;const f=n=>{if(t!==tick)return;const k=Math.min(1,Math.max(0,(n-t0)/d));step(k);k<1?requestAnimationFrame(f):done()};requestAnimationFrame(f)};
+const ic=(s,sw=7)=>`<g fill="none" stroke="${K}" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round">${s}</g>`;
+const dot=(x,y,r)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${K}" stroke="none"/>`;
+const engine='<rect x="84" y="24" width="54" height="82" rx="8" fill="#E4572E"/><rect x="98" y="38" width="26" height="28" rx="4" fill="#fff"/><rect x="20" y="60" width="70" height="46" rx="12" fill="#1E9E8A"/><path d="M34 60V34h20v26" fill="#FFC931"/><circle cx="42" cy="112" r="14" fill="#FFC931"/><circle cx="78" cy="112" r="14" fill="#FFC931"/><circle cx="118" cy="110" r="17" fill="#FFC931"/>';
+const bagr='<path d="M78 70 100 24l38 30-6 36" stroke-width="20"/><path d="M78 70 100 24l38 30-6 36" stroke="#FFC931" stroke-width="10"/><path d="M112 88h38v14q0 20-20 20-18 0-18-20z" fill="#B9C6DC"/><path d="M20 108V52h42l14 26h16v30z" fill="#FF8A3D"/><path d="M32 64h22l10 20H32z" fill="#fff"/><rect x="8" y="112" width="92" height="32" rx="16" fill="#B9C6DC"/><path d="M28 128h.1M54 128h.1M80 128h.1" stroke-width="12"/>';
+/* obrázky 160×160: ok = opraveno */
+const ICON={
+ robot:ok=>ic(`<path d="M80 34V18"/><circle cx="80" cy="14" r="7" fill="#fff"/><rect x="14" y="66" width="18" height="40" rx="7" fill="#FFC931"/><rect x="128" y="66" width="18" height="40" rx="7" fill="#FFC931"/><rect x="28" y="34" width="104" height="104" rx="34" fill="#FF8A3D"/><rect x="44" y="54" width="72" height="54" rx="18" fill="#26365F"/><path d="M56 76q7 6 14 0M90 76q7 6 14 0M70 96q10-8 20 0" stroke="#A9B8D6" stroke-width="5"/>`),
+ car:(ok,w)=>ic(`<path d="M38 76 52 44q3-8 12-8h38q8 0 12 8l14 32z" fill="#fff"/><path d="M82 36v38"/><rect x="10" y="74" width="140" height="42" rx="18" fill="#E4572E"/><circle cx="44" cy="118" r="18" fill="#B9C6DC"/>${ok?'<circle cx="116" cy="118" r="18" fill="#B9C6DC"/><path d="M70 92q12 10 24 0"/>':'<path d="M100 130q16 8 34-1" stroke-width="15"/>'}`,w),
+ dino:ok=>dinoHead(ok),
+ dog:(ok,w)=>ic(`<path d="M36 60q0-34 44-34t44 34v28q0 44-44 44T36 88z" fill="#fff"/><path d="M40 40Q12 36 14 78q2 22 18 20 10-26 8-58zM120 40q28-4 26 38-2 22-18 20-10-26-8-58z" fill="#B5703C"/>${dot(62,72,7)+dot(98,72,7)}<ellipse cx="80" cy="92" rx="11" ry="8" fill="${K}"/><path d="${ok?'M64 108q16 16 32 0':'M66 116q14-12 28 0'}" stroke-width="6"/>`,w),
+ train:(ok,w)=>ic(engine+(ok?'<path d="M8 142h144"/>':'<path d="M8 142h50M112 142h40"/><path d="M72 142h26" stroke-dasharray="1 13"/>'),w),
+ rocket:(ok,w)=>ic('<path d="M52 84 26 112v24l30-14M108 84l26 28v24l-30-14" fill="#E4572E"/><path d="M80 8q32 30 32 72 0 26-8 44H56q-8-18-8-44 0-42 32-72z" fill="#fff"/><circle cx="80" cy="66" r="15" fill="#8CC4E2"/><path d="M66 126q-2 16 14 28 16-12 14-28z" fill="#FFC931"/>',w),
+ hose:()=>truck,
+ digger:(ok,w)=>ic(bagr,w),
+ ice:(ok,w)=>ic('<path d="M50 84h60l-30 68z" fill="#E9A65A"/><circle cx="56" cy="66" r="25" fill="#FF9DB5"/><circle cx="104" cy="66" r="25" fill="#7FD6C2"/><circle cx="80" cy="36" r="26" fill="#FFF3C4"/><path d="M66 100l24 22M96 98l-26 24" stroke-width="5"/>',w),
+ piano:(ok,w)=>ic('<rect x="12" y="60" width="136" height="88" rx="10" fill="#fff"/><path d="M46 60v88M80 60v88M114 60v88"/><path d="M46 62v42M80 62v42M114 62v42" stroke-width="20" stroke-linecap="butt"/><path d="M62 38V12l34-6v26"/><circle cx="53" cy="38" r="9" fill="#E4572E"/><circle cx="87" cy="32" r="9" fill="#E4572E"/>',w)
+};
+const LABEL={robot:'Robot nesvítí',car:'Autíčko má píchlé kolo',dino:'Dinosaura bolí zub',dog:'Pejsek má trn v tlapce',train:'Vláčku chybí kolej',rocket:'Raketa nemá palivo',hose:'Hasičům neteče voda',digger:'Bagr nakládá kameny',ice:'Zmrzlina podle vzoru',piano:'Piano hraje falešně'};
+
+/* autíčko */
+const wheel=r=>`<circle r="${r}" fill="#3A4766" class="o"/><circle r="${r*.55}" fill="#B9C6DC" class="o" style="stroke-width:7"/><circle r="${r*.14}" fill="${K}"/>`;
+const flat='<path d="M-74 34Q-84 66-52 70H52Q84 66 74 34 60-36 0-36T-74 34Z" fill="#3A4766" class="o"/><circle r="34" cy="18" fill="#B9C6DC" class="o" style="stroke-width:7"/><path d="M92-6q18-10 14-30M116 20q22-10 20-34" fill="none" class="o" style="stroke-width:7"/>';
+/* tlapka */
+const TOES=[[-165,-60],[-62,-150],[62,-150],[165,-60]];
+const paw=`<path d="M-120 60V900H120V60z" fill="#F3D3A8" class="o"/><path d="M-240-60Q-240-160-150-150-130-250-50-240 0-260 50-240 130-250 150-150 240-160 240-60 240 180 0 190T-240-60Z" fill="#F3D3A8" class="o"/><path d="M0-50Q80-50 100 30 110 110 50 100 0 84-50 100-110 110-100 30-80-50 0-50z" fill="#B5703C" class="o"/>`+TOES.map(([x,y])=>`<ellipse cx="${x}" cy="${y}" rx="38" ry="46" fill="#B5703C" class="o"/>`).join('');
+const setThorn=(x,y)=>$('th')?.setAttribute('transform',`translate(${x} ${y})`);
+/* koleje */
+const AMP={rovna:0,kopec:-1,dolik:1};
+const rail=(k,w,a)=>'M'+[...Array(25)].map((_,i)=>{const u=i/12-1;return (u*w).toFixed(1)+' '+(AMP[k]*a*(1+Math.cos(Math.PI*u))/2).toFixed(1)}).join('L');
+const track=d=>`<path d="${d}" fill="none" stroke="#8A5A2B" stroke-width="46" stroke-dasharray="14 22"/><path d="${d}" fill="none" stroke="${K}" stroke-width="13"/>`;
+/* zmrzlina */
+const ICE={jahoda:['#FF9DB5','Jahoda'],vanilka:['#FFF3C4','Vanilka'],mata:['#7FD6C2','Máta'],boruvka:['#9B8CE0','Borůvka']};
+const cone=l=>`<path d="M-50 40H50L0 165z" fill="#E9A65A" class="o"/><path d="M-26 66 14 128M26 66-14 128" class="o" style="stroke-width:5"/>`+l.map((c,i)=>`<circle cy="${14-i*62}" r="46" fill="${ICE[c][0]}" class="o"/>`).join('');
+/* piano */
+const HZ=[392,440,494,587,659];
+/* kámen */
+const stone=r=>`<path transform="scale(${r/100})" d="M-92 40-70-50-10-96 60-74 98 0 70 74-20 92Z" fill="#B9C6DC" class="o" style="stroke-width:${900/r}"/><path transform="scale(${r/100})" d="M-40-36-8-60" class="o" fill="none" style="stroke:#fff;stroke-width:${900/r}"/>`;
+const R4=[38,56,76,98];
+
+const views={
+start(){
+  draw(bg('#8CC4E2','#2A4B8D',P?910:690)+`<circle cx="${P?700:1010}" cy="130" r="64" fill="#FFE07A"/>`+at(P?190:110,P?370:150,`<g class="d">${robot(true)}</g>`,P?1.1:1.12)
+   +`<text class="t" x="${P?410:840}" y="${P?140:205}">Ahoj,</text>`+maty(P?410:840,P?320:400,190)
+   +btn('hi',P?410:840,P?1066:590,'Hrát',round(P?88:104,'#FFC931','<path d="M-28-46 50 0-28 46Z" fill="#fff" class="o" style="stroke-width:12"/>'),'p'));
+},
+menu(){
+  $('cap').textContent='';line='Maty, kdo potřebuje opravit? Vyber si.';
+  const T=(g,i)=>{const c=P?i%2:i%5,r=P?i>>1:i/5|0,x=P?215+c*390:122+c*234,y=P?290+r*197:352+r*294;
+    const stars=[0,1,2].map(n=>at(P?28+n*52:-52+n*52,P?0:100,shape('hvezda',P?22:20,n<st[g].ok?'#FFC931':'#fff',6))).join('');
+    return btn('play:'+g,x,y,LABEL[g],card(P?370:212,P?180:276,(c+r)%2?'#FFE07A':'#CDE8F7')+at(P?-165:-84,P?-72:-114,ICON[g](false),P?.9:1.05)+stars)};
+  const face=P?'':at(590,0,`<g class="o"><path d="M0 48V30" fill="none"/><circle cy="24" r="12" fill="#fff"/><rect x="-128" y="82" width="30" height="56" rx="10" fill="#FFC931"/><rect x="98" y="82" width="30" height="56" rx="10" fill="#FFC931"/><path d="M-106 190V96q0-48 48-48H58q48 0 48 48v94z" fill="#FF8A3D"/><rect x="-78" y="72" width="156" height="86" rx="30" fill="#CFF5FF"/></g><g fill="${K}"><ellipse cx="-34" cy="106" rx="9" ry="13"/><ellipse cx="34" cy="106" rx="9" ry="13"/><path d="M-23 126h46q-3 20-23 20t-23-20z"/></g>`);
+  draw(bg('#CDE8F7','#2A4B8D',P?166:182)+face+maty(P?290:302,P?116:124,P?88:96)+`<text class="t" x="${P?520:880}" y="${P?112:128}" style="font-size:${P?72:84}px">servis</text>`+spk()
+  +Object.keys(NAMES).map(T).join('')
+  +btn('hold',W-86,86,'Pro rodiče, podržte dvě vteřiny',`<circle r="34" fill="#fff" class="o" style="stroke-width:6"/><circle cy="-9" r="8" fill="${K}"/><path d="M-15 17q0-14 15-14t15 14z" fill="${K}"/>`));
+},
+
+/* ROBOT */
+robot(){
+  if(!G.kind){G.kind=lastKind=mix(['baterie','kabel','zarovka'].filter(k=>k!==lastKind))[0];const sh=mix(['kruh','hvezda','ctverec','trojuhelnik']);G.sh=sh[0];G.opts=mix(sh.slice(0,3));G.step=0;G.seen={};G.out={};
+    say('Ahoj, Maty! Robot nesvítí. Pomůžeš mu? Ťukni na lupu.')}
+  if(G.step===0)return draw(bg('#CDE8F7','#2A4B8D',P?940:660)
+    +(P?'':`<rect x="60" y="170" width="330" height="490" rx="24" fill="#8CC4E2"/><rect x="84" y="194" width="282" height="466" rx="14" fill="${K}"/><circle cx="146" cy="290" r="30" fill="#FFF3C4"/>`)+at(P?60:130,P?480:200,robot(false),1.05)
+    +at(P?230:560,P?170:150,`<path d="${P?'M110 10H460a50 50 0 0 1 50 50V230a50 50 0 0 1-50 50H210L120 340 130 280H110a50 50 0 0 1-50-50V60a50 50 0 0 1 50-50z':'M110 10H460a50 50 0 0 1 50 50V230a50 50 0 0 1-50 50H110a50 50 0 0 1-50-50V200L8 190 60 140V60a50 50 0 0 1 50-50z'}" fill="#fff" class="o"/><g transform="translate(285 140)"><path d="M-28 34Q-62 6-62-28a62 62 0 0 1 124 0q0 34-34 62zM-26 54h52M-18 74h36" fill="#D5DDEA" class="o"/><path d="M-90-96 90 92" stroke="#E4572E" stroke-width="18" stroke-linecap="round"/></g>`)
+    +bar()+btn('look',P?660:840,P?960:630,'Hledat závadu',round(108,'#FFC931',lens),'p'));
+  const kinds=['baterie','kabel','zarovka'],lab={baterie:'Baterie',kabel:'Kabel',zarovka:'Žárovka'};
+  if(G.step===1){
+    const body=`<g class="o"><path d="M590 60Q586 34 564 26" fill="none"/><circle cx="556" cy="24" r="14" fill="#B9C6DC"/><rect x="408" y="106" width="42" height="76" rx="14" fill="#FFC931"/><rect x="730" y="106" width="42" height="76" rx="14" fill="#FFC931"/><rect x="440" y="56" width="300" height="190" rx="62" fill="#FF8A3D"/><rect x="476" y="86" width="228" height="118" rx="40" fill="#26365F"/><rect x="130" y="232" width="920" height="440" rx="70" fill="#FF8A3D"/><rect x="176" y="278" width="828" height="348" rx="40" fill="#26365F"/></g><path d="M250 452H930" stroke="#FFC931" stroke-width="16"/><path d="M514 136q18 14 38 0M628 136q18 14 38 0M568 176q22-16 44 0" fill="none" stroke="#A9B8D6" stroke-width="10" stroke-linecap="round"/>`
+    +kinds.map((k,i)=>{const bad=G.seen[k]&&k===G.kind;return btn('test:'+k,326+i*264,452,lab[k],card(236,284,bad?'#FFD0B0':'#fff')+part(k,bad?G.sh:['kruh','hvezda','ctverec'][i],bad)+(G.seen[k]&&!bad?check(104,-128):''),bad?'w':'')}).join('');
+    return draw(bg('#CDE8F7','#2A4B8D',P?840:690)+(P?at(-86,240,body,.84):body)+bar()+(G.seen[G.kind]?btn('fix',P?410:1060,P?990:706,'Opravit',round(P?110:88,'#FFC931',arrow),'p'):''));
+  }
+  draw(pick3()+frame(G.step===3?`<g class="pop">${part(G.kind,G.sh)}</g>`:part(G.kind,G.sh,false,true))
+    +G.opts.map((o,i)=>o===G.sh&&G.step===3?'':opt('pick:'+o,i,lab[G.kind]+', '+o,part(G.kind,o),G.last===o?'w':'',G.out[o]||G.step===3)).join('')+bar());
+},
+
+/* AUTÍČKO: píchlé kolo, správná velikost, šrouby */
+car(){
+  if(G.bad===undefined){G.bad=rnd(2);G.step=0;G.need=rnd(3);G.opts=mix([0,1,2]);G.out={};G.bolt={};say('Maty, autíčko drncá! Které kolo je píchlé?')}
+  const RR=[48,74,102];
+  if(G.step===0){
+    const w=i=>btn('wheel:'+i,i?185:-185,150,'Kolo '+(i+1),`<circle r="100" fill="#fff" opacity="0"/>`+(i===G.bad?flat:wheel(72)),G.last===i?'w':'');
+    return draw(bg('#CDE8F7','#6C7A99',P?830:590)+`<path d="M-4000 ${P?960:690}H5000" stroke="#fff" stroke-width="12" stroke-dasharray="80 60"/>`+at(P?410:590,P?630:390,`<g transform="rotate(${G.bad?3:-3}) scale(${P?1.08:1.25})"><path d="M-240 10-170-120q14-30 50-30H100q34 0 50 30L220 10z" fill="#fff" class="o"/><path d="M0-150V10" class="o"/><rect x="-330" y="0" width="660" height="150" rx="62" fill="#E4572E" class="o"/>${dot(-70,58,13)+dot(70,58,13)}<path d="M-34 106q34-26 68 0" fill="none" class="o"/><rect x="286" y="44" width="40" height="34" rx="12" fill="#FFC931" class="o" style="stroke-width:6"/>${w(0)+w(1)}</g>`)+bar());
+  }
+  if(G.step===1)return draw(pick3()+frame(G.ok?`<g class="pop">${wheel(RR[G.need])}</g>`:`<circle r="${RR[G.need]}" fill="none" stroke="#FFC931" stroke-width="9" stroke-dasharray="4 20" stroke-linecap="round"/>`)
+    +G.opts.map((o,i)=>o===G.need&&G.ok?'':opt('size:'+o,i,['Malé kolo','Střední kolo','Velké kolo'][o],wheel(RR[o]),G.last===o?'w':'',G.out[o]||G.ok)).join('')+bar());
+  draw(bg('#CDE8F7')+at(P?410:590,P?590:420,`<circle r="300" fill="#3A4766" class="o" style="stroke-width:14"/><circle r="215" fill="#B9C6DC" class="o"/><circle r="40" fill="#8B96AD" class="o"/>`+[[-105,-105],[105,-105],[105,105],[-105,105]].map(([x,y],i)=>btn('bolt:'+i,x,y,'Šroub '+(i+1),`<circle r="62" fill="#fff" opacity="0"/><path transform="rotate(${G.bolt[i]?0:25}) scale(${G.bolt[i]?.82:1.1})" d="M50 0 25 43H-25L-50 0-25-43H25Z" fill="${G.bolt[i]?'#1E9E8A':'#FFC931'}" class="o"/>${G.bolt[i]?'<path d="M-16 1-4 13 18-12" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>':''}`,G.last===i?'pop':'')).join(''))+bar());
+},
+
+/* DINOSAURUS */
+dino(){
+  if(G.bad===undefined){G.bad=rnd(4);G.step=0;G.seen={};G.tools=mix(['kartacek','kladivo','lzice']);G.out={};say('Au, au! Maty, dinosaura bolí zub. Který to je?')}
+  if(G.step===0){
+    const r=st.dino.ok?12:20,h=`<g class="o" style="stroke-width:11"><path d="M130 250 50 290 130 340M130 420 50 460 130 510M130 590 50 630 130 680" fill="#FFC931"/><path d="M420 330H980V600H420z" fill="#8E2A3E"/><path d="M500 590q40-74 200-70 190 0 210 70z" fill="#FF9DB5"/><path d="M130 4000V350Q130 90 390 90H830Q1080 90 1080 260 1080 356 985 356H470V570H950Q1040 570 1040 645T950 720H560V4000Z" fill="#1E9E8A"/></g><circle cx="390" cy="230" r="54" fill="#fff" class="o"/><circle cx="404" cy="240" r="24" fill="${K}"/><path d="M322 160 440 138" class="o" style="stroke-width:14"/><path d="M322 300q-24 40 0 54 24-14 0-54z" fill="#8CC4E2" class="o" style="stroke-width:6"/><circle cx="970" cy="180" r="12" fill="${K}"/>`
+    +[0,1,2,3].map(i=>btn('tooth:'+i,545+i*122,356,'Zub '+(i+1),`<path d="M-53 0H53V72Q53 124 0 124T-53 72Z" fill="#fff" class="o"/>${i===G.bad?`<circle cx="-8" cy="58" r="${r}" fill="#8A5A2B"/><circle cx="18" cy="84" r="${r*.55}" fill="#8A5A2B"/>`:''}${G.seen[i]?`<path d="M-16 50l11 12 21-24" fill="none" stroke="#1E9E8A" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>`:''}`,G.last===i?'pop':'')).join('');
+    return draw(bg('#FFE07A')+(P?at(-30,230,h,.77):h)+bar());
+  }
+  const c=P?[410,G.step===1?470:560]:[G.step===1?420:590,430];
+  if(G.step===1)return draw(bg('#F7A8B8')+at(...c,bigTooth+dirt,P?.95:1)+G.tools.map((t,i)=>{const n=TOOLN[t],cl=G.last===t?'w':'';return P?opt('tool:'+t,i,n,TOOL[t],cl,G.out[t]):btn('tool:'+t,900,250+i*215,n,`<g opacity="${G.out[t]?.35:1}">${card(290,188,'#fff')}${TOOL[t]}</g>`,cl)}).join('')+bar());
+  G.c=c;G.hp=[7,7,7,7];
+  draw(bg('#F7A8B8')+btn('rub',...c,'Čistit zub',bigTooth+dirt+'<g id="foam"></g>')+`<g id="brush" transform="translate(${P?600:930} ${P?960:560})" pointer-events="none">${at(0,0,TOOL.kartacek,1.5)}</g>`+bar());
+},
+
+/* PEJSEK: vytáhni trn, ošetři */
+dog(){
+  if(G.toe===undefined){G.toe=rnd(4);G.step=0;G.pull=0;G.tools=mix(['naplast','kartacek','lzice']);G.out={};say('Maty, pejsek má v tlapce trn! Chyť ho a vytáhni.')}
+  const [tx,ty]=TOES[G.toe],face=(x,y,k)=>at(x,y,ICON.dog(false),k);
+  if(G.step===0)return draw(bg('#FFE07A')+at(P?410:690,P?740:460,paw+btn('thorn',tx,ty,'Trn',`<circle r="100" cy="-40" fill="#fff" opacity="0"/><g id="th" transform="translate(0 ${-G.pull})"><path d="M0 14-22-104Q0-124 22-104Z" fill="#1E9E8A" class="o"/><path d="M0-112Q30-150 66-134 44-100 0-112z" fill="#7FB98A" class="o" style="stroke-width:6"/></g>`),1.12)+face(P?250:90,P?110:270,P?2:2.1)+bar());
+  draw(bg('#FFE07A','#2A4B8D',P?770:430)+face(pc()[0]-300,pc()[1]-120,1.6)+at(pc()[0]+130,pc()[1]+20,`<g transform="scale(.62)">${paw.replace('V900H120','V240H120')}<circle cx="${tx}" cy="${ty}" r="16" fill="#E4572E"/>${G.ok?at(tx,ty,`<g class="pop">${NAPL}</g>`,1.1):''}</g>`)
+   +G.tools.map((t,i)=>opt('heal:'+t,i,TOOLN[t],TOOL[t],G.last===t?'w':'',G.out[t]||G.ok)).join('')+bar());
+},
+
+/* VLÁČEK: doplň kolej */
+train(){
+  if(!G.need){G.need=mix(Object.keys(AMP).filter(k=>k!==lastRail))[0];lastRail=G.need;G.opts=mix(Object.keys(AMP));G.out={};say('Maty, vláček nemůže dál. Chybí kolej! Která sem patří?')}
+  const y=P?540:300,m=W/2,g=150;G.y=y;
+  draw(bg('#CDE8F7','#2A4B8D',P?770:430)+`<circle cx="${m-330}" cy="${y+520}" r="560" fill="#A8D8B9"/><circle cx="${m+380}" cy="${y+540}" r="560" fill="#7FB98A"/><rect x="-4000" y="${P?770:430}" width="9000" height="5000" fill="#2A4B8D"/><rect x="-4000" y="${P?770:430}" width="9000" height="15" fill="${K}"/>`
+   +track(`M-3000 ${y}H${m-g}`)+track(`M${m+g} ${y}H4200`)+at(m,y,G.ok?`<g class="pop">${track(rail(G.need,g,86))}</g>`:`<path d="${rail(G.need,g,86)}" fill="none" stroke="#fff" stroke-width="34" stroke-linecap="round"/><path d="${rail(G.need,g,86)}" fill="none" stroke="#E4572E" stroke-width="9" stroke-dasharray="3 20" stroke-linecap="round"/>`)
+   +`<g id="tr">${at(m-g-225,y-170,ic(engine),1.3)}</g>`
+   +G.opts.map((o,i)=>o===G.need&&G.ok?'':opt('rail:'+o,i,{rovna:'Rovná kolej',kopec:'Kopec',dolik:'Dolík'}[o],at(0,-AMP[o]*36,track(rail(o,112,72))),G.last===o?'w':'',G.out[o]||G.ok)).join('')+bar());
+},
+
+/* RAKETA: spočítej palivo, odstartuj */
+rocket(){
+  if(!G.n){G.n=st.rocket.ok?2+rnd(4):2+rnd(2);G.c=0;G.used={};G.step=0;say('Maty, raketa nemá palivo! Naplň všechna okénka. Ťukej na sudy.')}
+  const cells=[...Array(G.n)].map((_,i)=>`<rect x="-58" y="${118-i*42}" width="116" height="34" rx="9" fill="${i<G.c?'#1E9E8A':'#D5DDEA'}" class="o" style="stroke-width:7"/>`).join('');
+  const rx=P?410:330,ry=P?430:410;
+  draw(bg('#26365F',G.step?'#6C7A99':'#2A4B8D',P?690:660)+[...Array(24)].map((_,i)=>`<circle cx="${(i*211)%W}" cy="${(i*131)%(P?640:600)}" r="${3+i%3}" fill="#FFF3C4"/>`).join('')
+   +`<g id="rk">${at(rx,ry,`<path id="fire" d="M-60 180Q-70 260 0 340 70 260 60 180z" fill="#FFC931" class="o" visibility="hidden"/><path d="M-100 40-190 150V240L-88 180M100 40 190 150V240L88 180" fill="#E4572E" class="o"/><path d="M0-300Q124-190 124 0 124 100 92 180H-92Q-124 100-124 0-124-190 0-300z" fill="#fff" class="o"/><circle cy="-140" r="44" fill="#8CC4E2" class="o"/>${cells}`,P?.95:1)}</g>`
+   +(G.step?(G.count?`<text class="t" x="${P?410:850}" y="${P?1040:470}" style="font-size:300px">${G.count}</text>`:G.count===0?'':btn('launch',P?410:850,P?930:400,'Start',round(130,'#E4572E','<path d="M0 60V-56M-46-10 0-60 46-10" fill="none" class="o" style="stroke:#fff;stroke-width:20"/>'),'p'))
+    :[0,1,2,3,4,5].map(i=>G.used[i]?'':btn('fuel:'+i,P?170+i%3*240:660+i%3*190,(P?830:290)+(i/3|0)*(P?200:250),'Sud s palivem',`<rect x="-66" y="-84" width="132" height="168" rx="24" fill="#FF8A3D" class="o"/><path d="M-66-34H66M-66 34H66" class="o"/><path d="M0-22Q22 4 12 18 0 28-12 18-22 4 0-22z" fill="#FFC931" class="o" style="stroke-width:5"/>`)).join(''))+bar());
+},
+
+/* HASIČI */
+hose(){
+  if(!G.ends){G.ends=mix(['ohen','kytka','kachna']);do G.to=mix([0,1,2]);while(G.to[0]===0&&G.to[1]===1);G.wet={};G.knot=0;say('Maty, hoří! Která hadice vede k ohni? Ťukni na kohoutek.')}
+  const Y=P?[530,760,990]:[240,440,650],X0=P?90:440,X1=P?610:900,XE=P?710:1010,dx=X1-X0,same=st.hose.ok>0,col=same?['#FFC931','#FFC931','#FFC931']:['#FFC931','#FF9DB5','#7FD6C2'];
+  const Q=i=>`M${X0+12} ${Y[i]}C ${X0+dx*.65} ${Y[i]} ${X0+dx*.22} ${Y[G.to[i]]} ${X1} ${Y[G.to[i]]}`;
+  const end={
+   ohen:G.done?`<g fill="#fff" class="o"><circle cx="-34" cy="-30" r="26"/><circle cx="10" cy="-58" r="32"/><circle cx="44" cy="-22" r="24"/></g><path d="M-60 62 60 40M-60 40 60 62" class="o" style="stroke-width:20"/>`:`<path d="M-60 62 60 40M-60 40 60 62" class="o" style="stroke-width:20"/><g class="p"><path d="M0-92Q70-30 54 20 40 58 0 58T-54 20Q-60-10-30-34-22-10-10-14-18-60 0-92z" fill="#E4572E" class="o"/><path d="M2-18Q34 12 24 36 14 52 0 52T-24 34Q-26 14 2-18z" fill="#FFC931"/></g>`,
+   kytka:`<path d="M0 20V-20" class="o" style="stroke-width:14;stroke:#1E9E8A"/><g fill="#fff" class="o" style="stroke-width:7">${[0,72,144,216,288].map(a=>`<ellipse cx="0" cy="-34" rx="17" ry="24" transform="translate(0 -40) rotate(${a})"/>`).join('')}</g><circle cy="-40" r="20" fill="#FFC931" class="o" style="stroke-width:7"/><path d="M-44 16H44L32 72H-32z" fill="#FF8A3D" class="o"/>`,
+   kachna:`<path d="M-50 0Q-50-10-34-14-46-70 4-74 48-70 40-26 70-18 78-34 82 26 30 30H-20Q-50 28-50 0z" fill="#FFC931" class="o"/><path d="M-30-52-60-42-28-34z" fill="#FF8A3D" class="o" style="stroke-width:6"/><circle cx="-4" cy="-50" r="6" fill="${K}"/><path d="M-90 30H96L80 72H-74z" fill="#8CC4E2" class="o"/>`};
+  draw(bg('#BFE6C8','#7FB98A',P?1090:745)+at(P?235:-10,P?120:190,truck,P?2.1:2.55)
+   +[0,1,2].map(i=>`<path d="${Q(i)}" fill="none" stroke="${K}" stroke-width="42"/><path id="h${i}" d="${Q(i)}" fill="none" stroke="${col[i]}" stroke-width="26"/><path id="v${i}" d="${Q(i)}" fill="none" stroke="#2F8FE0" stroke-width="16" stroke-linecap="round" visibility="${G.wet[i]?'visible':'hidden'}"/>`).join('')
+   +G.ends.map((e,j)=>`<g transform="translate(${XE} ${Y[j]})">${end[e]}${e!=='ohen'&&[0,1,2].some(i=>G.to[i]===j&&G.wet[i]===1)?check(64,56):''}</g>`).join('')
+   +[0,1,2].map(i=>btn('tap:'+i,X0,Y[i],'Kohoutek '+(i+1),`<circle r="${P?64:52}" fill="#E4572E" class="o"/><path d="M-26 0H26M0-26V26" class="o" style="stroke-width:15"/><circle r="10" fill="#FFC931"/>`)).join('')+'<g id="kn"></g>'+bar());
+  [0,1,2].forEach(i=>{if(G.wet[i]===.7){const v=$('v'+i),L=v.getTotalLength();v.setAttribute('stroke-dasharray',`${L*.7} ${L*2}`)}});
+  if(G.knot){const i=G.to.indexOf(G.ends.indexOf('ohen')),h=$('h'+i),q=h.getPointAtLength(h.getTotalLength()*.72),k=.55+G.knot*.2,d='M-60 0C-20-70 60-50 30 10S-60 50-30-10 50-60 60 0';
+    $('kn').innerHTML=btn('untie',q.x,q.y,'Rozvázat uzel',at(0,0,`<g fill="none" stroke-linecap="round"><path d="${d}" stroke="${K}" stroke-width="42"/><path d="${d}" stroke="${col[i]}" stroke-width="24"/></g><circle r="${90/k}" fill="#fff" opacity="0"/>`,k),'p')}
+},
+
+/* BAGR: od největšího k nejmenšímu */
+digger(){
+  if(!G.ord){G.ord=mix([0,1,2,3]);G.got=[];say('Maty, bagr nakládá kameny. Největší musí první! Který to je?')}
+  const fy=P?740:470;
+  draw(bg('#FFE07A','#E9A65A',fy)+at(P?20:60,fy-340,`<g id="bg">${ICON.digger(1,5)}</g>`,2.35)
+   +at(P?610:890,fy-70,`<g class="o"><circle cx="-90" cy="44" r="38" fill="#B9C6DC"/><circle cx="90" cy="44" r="38" fill="#B9C6DC"/>${G.got.map((s,i)=>at([-86,30,-10,84][i],[-70,-66,-140,-92][i],stone(R4[s]*.78))).join('')}<path d="M-180-90H180L150 20H-150z" fill="#1E9E8A"/></g>`)
+   +G.ord.map((s,i)=>G.got.includes(s)?'':btn('stone:'+s,P?210+i%2*400:180+i*273,P?870+(i>>1)*205:640,['Nejmenší','Malý','Velký','Největší'][s]+' kámen',`<circle r="100" fill="#fff" opacity="0"/>`+stone(R4[s]),G.last===s?'w':'')).join('')+bar());
+},
+
+/* ZMRZLINA: stejná podle vzoru */
+ice(){
+  if(!G.want){const f=st.ice.ok?mix(Object.keys(ICE)).slice(0,3):['jahoda','vanilka','mata'];G.fl=mix(f);do G.want=[0,1,2].map(()=>f[rnd(3)]);while(new Set(G.want).size<2);G.have=[];say('Maty, udělej stejnou zmrzlinu! Začni dole.')}
+  const y=P?440:216,a=P?230:420,b=P?590:760,n=G.have.length;
+  draw(bg('#F7A8B8','#2A4B8D',P?770:430)+at(a,y,card(270,370,'#fff')+at(0,10,cone(G.want)+(n<3?`<path class="p" d="M-118 ${14-n*62-20} -78 ${14-n*62} -118 ${14-n*62+20}z" fill="#E4572E"/>`:'')))
+   +at(b,y,card(270,370,'#FFE07A')+at(0,10,(G.have.length?'':'<circle cy="14" r="46" fill="none" stroke="#1B2A4E" stroke-width="7" stroke-dasharray="3 17" stroke-linecap="round"/>')+cone(G.have)))
+   +G.fl.map((f,i)=>opt('scoop:'+f,i,ICE[f][1],`<circle cy="-10" r="88" fill="${ICE[f][0]}" class="o"/><path d="M-50-40q12-30 40-36" fill="none" stroke="#fff" stroke-width="13" stroke-linecap="round"/><path d="M-70 78q14 22 28 0 14 22 28 0 14 22 28 0 14 22 28 0 14 22 28 0" fill="none" class="o" style="stroke-width:7"/>`,G.last===f?'w':'')).join('')+bar());
+},
+
+/* PIANO: najdi falešnou klávesu, nalaď ji */
+piano(){
+  if(G.bad===undefined){G.bad=rnd(5);G.tune=0;G.step=0;say('Maty, piano hraje falešně! Ťukej na klávesy a poslouchej. Která zní divně?')}
+  const m=W/2,y=P?700:500,w=P?146:170,h=360;
+  draw(bg('#CDE8F7','#B5703C',P?1000:740)+`<rect x="${m-w*2.5-50}" y="${y-h/2-170}" width="${w*5+100}" height="${h+230}" rx="50" fill="#8A5A2B" class="o"/>${dot(m-70,y-h/2-100,14)+dot(m+70,y-h/2-100,14)}<path d="${G.step>1?`M${m-30} ${y-h/2-76}q30 32 60 0`:`M${m-30} ${y-h/2-58}q30-26 60 0`}" fill="none" class="o"/>`
+   +HZ.map((_,i)=>{const bad=i===G.bad&&G.step===1;return btn('key:'+i,m+(i-2)*w,y,'Klávesa '+(i+1),`<rect x="${-w/2}" y="${-h/2}" width="${w}" height="${h}" rx="18" fill="${G.lit===i?'#FFC931':bad?'#FFD0B0':'#fff'}" class="o"/>${bad?at(0,95,`<g class="p"><circle r="54" fill="#FFC931" class="o"/><path d="M-22 26 10-8M4-26a22 22 0 1 0 24 24L12-4 6-12z" fill="#fff" class="o" style="stroke-width:8"/></g>`):G.lit===i?at(0,95,'<path d="M-14 26V-30L26-38V16" fill="none" class="o"/><circle cx="-25" cy="28" r="13" fill="#E4572E" class="o" style="stroke-width:5"/><circle cx="15" cy="18" r="13" fill="#E4572E" class="o" style="stroke-width:5"/>'):''}`,bad&&G.lit===i?'w':'')}).join('')
+   +[0,1,3].map(i=>`<rect x="${m+(i-1.5)*w-32}" y="${y-h/2}" width="64" height="170" rx="10" fill="${K}" pointer-events="none"/>`).join('')+bar());
+},
+
+win(){
+  const g=G.g,m={robot:'Robot zase svítí!',car:'Autíčko zase jezdí!',dino:'Zoubek je čistý a dinosaurus se směje!',dog:'Pejsek zase běhá!',train:'Vláček jede dál!',rocket:'Raketa letí ke hvězdám!',hose:'Oheň je uhašený!',digger:'Všechny kameny jsou naložené!',ice:'Zmrzlina je hotová. Mňam!',piano:'Piano krásně hraje!'};
+  const conf=[...Array(26)].map((_,i)=>{const x=(i*173)%W,y=(i*97)%(P?800:560);return `<rect x="${x}" y="${y}" width="20" height="28" rx="5" fill="${['#E4572E','#1E9E8A','#2A4B8D','#fff'][i%4]}" transform="rotate(${i*37} ${x+10} ${y+14})"/>`}).join('');
+  const X=P?410:400,Y=P?600:440,rays=[...Array(12)].map((_,i)=>{const p=a=>`${X+3000*Math.cos(a)} ${Y+3000*Math.sin(a)}`;return `<path d="M${X} ${Y}L${p(i*Math.PI/6)}L${p(i*Math.PI/6+.26)}Z" fill="#FFD14A"/>`}).join('');
+  const rb=g==='robot',sx=P?410:890,by=P?1010:500;
+  draw(`<rect x="-4000" y="-4000" width="9000" height="9000" fill="#FFE07A"/>${rays}${conf}<rect x="-4000" y="${P?860:690}" width="9000" height="5000" fill="#2A4B8D"/><rect x="-4000" y="${P?860:690}" width="9000" height="15" fill="${K}"/>`
+   +at(P?(rb?225:180):(rb?170:140),P?(rb?375:395):(rb?150:215),`<g class="d">${rb?robot(true):ICON[g](true,5)}</g>`,P?(rb?.94:2.9):(rb?1.12:3.1))
+   +maty(sx,P?170:128,130)+[0,1,2].map(i=>at(sx-130+i*130,(i===1?232:262)+(P?50:0),`<g class="pop">${shape('hvezda',i===1?66:52,i<st[g].ok?'#FFC931':'#fff',9)}</g>`)).join('')
+   +btn('play:'+g,sx-(P?125:100),by,'Hrát znovu',round(92,'#FFC931',loop),'p')+btn('home',sx+(P?125:120),by,'Jiná hra',round(92,'#fff',`<path d="M-44 0 0-42 44 0M-30-8V42H30V-8" fill="none" class="o" style="stroke-width:12"/>`))+spk());
+  if(!G.said){G.said=1;say('Výborně, Maty! '+m[g])}
+}
+};
+let lastRail='';
+const NAPL='<g transform="rotate(-30)"><rect x="-84" y="-30" width="168" height="60" rx="30" fill="#FFB98A" class="o"/><rect x="-30" y="-30" width="60" height="60" fill="#fff" class="o" style="stroke-width:6"/></g>';
+const TOOLN={kartacek:'Kartáček',kladivo:'Kladivo',lzice:'Lžíce',naplast:'Náplast'};
+const TOOL={kartacek:`<g transform="rotate(-35)"><rect x="-96" y="-12" width="192" height="26" rx="13" fill="#E4572E" class="o"/><path d="M36-14v-30h56v30z" fill="#fff" class="o"/><path d="M54-40v22M72-40v22" class="o" style="stroke-width:5"/></g>`,
+  kladivo:`<g transform="rotate(-35)"><rect x="-80" y="-11" width="150" height="24" rx="8" fill="#E9A65A" class="o"/><rect x="50" y="-46" width="48" height="92" rx="10" fill="#B9C6DC" class="o"/></g>`,
+  lzice:`<g transform="rotate(-35)"><rect x="-96" y="-9" width="130" height="20" rx="10" fill="#B9C6DC" class="o"/><ellipse cx="60" cy="0" rx="46" ry="32" fill="#B9C6DC" class="o"/></g>`,naplast:NAPL};
+const bigTooth=`<path d="M-220-250H220V60Q220 270 0 270T-220 60Z" fill="#fff" class="o" style="stroke-width:12"/><path d="M-170-210V40" stroke="#CDE8F7" stroke-width="26" stroke-linecap="round"/><path d="M-70 150q70 50 140 0" fill="none" class="o"/>${dot(-70,90,13)+dot(70,90,13)}`;
+const dirt=[[-110,-130],[60,-170],[130,-30],[-30,-20]].map(([x,y],i)=>`<g class="dirt" data-i="${i}" transform="translate(${x} ${y})"><circle r="46" fill="#8A5A2B"/><circle cx="34" cy="24" r="22" fill="#8A5A2B"/></g>`).join('');
+
+/* ---------- akce ---------- */
+const wrong=(k,t)=>{G.out&&(G.out[k]=1);G.last=k;miss();views[scr]();say(t)};
+act.look=()=>{G.step=1;snd.ok();views.robot();say('Ťukej na díly. Který je rozbitý?')};
+act.test=k=>{if(G.seen[G.kind]&&k!==G.kind)return;G.seen[k]=1;views.robot();
+  if(k===G.kind){snd.found();say({baterie:'Baterie je prázdná! Našli jsme závadu.',kabel:'Kabel je přetržený! Našli jsme závadu.',zarovka:'Žárovka je prasklá! Našli jsme závadu.'}[k]+' Ťukni na šipku.')}
+  else{snd.ok();say({baterie:'Baterie je v pořádku.',kabel:'Kabel je v pořádku.',zarovka:'Žárovka je v pořádku.'}[k]+' Hledej dál.')}};
+act.fix=()=>{G.step=2;G.last=null;views.robot();say({baterie:'Která baterie sem patří?',kabel:'Který kabel sem patří?',zarovka:'Která žárovka sem patří?'}[G.kind]+' Najdi stejný tvar.')};
+act.pick=o=>{if(G.step!==2)return;if(o===G.sh){G.step=3;G.last=null;snd.found();views.robot();later(1000,win)}else wrong(o,'Tenhle tvar nepasuje. Zkus jiný.')};
+
+act.wheel=i=>{i=+i;if(G.found)return;G.last=i;if(i===G.bad){G.found=1;snd.found();views.car();say('Ano, tohle kolo je píchlé!');later(1700,()=>{G.step=1;G.last=null;views.car();say('Které nové kolo sem patří?')})}else{miss();views.car();say('Tohle kolo je v pořádku. Zkus druhé.')}};
+act.size=o=>{o=+o;if(G.ok)return;if(o===G.need){G.ok=1;G.last=null;snd.found();views.car();later(1100,()=>{G.step=2;views.car();say('Paráda! Teď utáhni všechny šrouby.')})}else wrong(o,o<G.need?'Tohle kolo je moc malé.':'Tohle kolo je moc velké.')};
+act.bolt=i=>{if(G.bolt[i]||G.fin)return;G.bolt[i]=1;G.last=+i;snd.ok();views.car();if(Object.keys(G.bolt).length===4){G.fin=1;later(800,win)}};
+
+act.tooth=i=>{i=+i;if(G.found)return;G.last=i;if(i===G.bad){G.found=1;snd.found();views.dino();say('Ano, tenhle bolí! Je špinavý.');later(1700,()=>{G.step=1;G.last=null;views.dino();say('Čím zub vyčistíme?')})}else{G.seen[i]=1;miss();views.dino();say('Tenhle zub je zdravý. Hledej dál.')}};
+act.tool=t=>{if(t==='kartacek'){G.step=2;snd.ok();views.dino();say('Správně, kartáček! Teď čisti. Jezdi prstem po zubu.')}else wrong(t,t==='kladivo'?'Ne, ne! Kladivo na zuby nepatří.':'Lžící se jí. Zkus něco jiného.')};
+function scrub(x,y,force){
+  if(scr!=='dino'||G.step!==2||G.done)return;
+  S.querySelectorAll('.dirt').forEach(d=>{const i=+d.dataset.i,m=d.transform.baseVal.consolidate().matrix;
+    if(G.hp[i]>0&&(force||Math.hypot(x-G.c[0]-m.e,y-G.c[1]-m.f)<85)){G.hp[i]-=force?2:1;d.setAttribute('opacity',Math.max(0,G.hp[i]/7));snd.rub();
+      if(G.hp[i]<=0)$('foam').insertAdjacentHTML('beforeend',`<g fill="#fff" stroke="#8CC4E2" stroke-width="5"><circle cx="${m.e}" cy="${m.f}" r="24"/><circle cx="${m.e+30}" cy="${m.f+16}" r="15"/><circle cx="${m.e-20}" cy="${m.f+26}" r="12"/></g>`)}});
+  if(G.hp.every(h=>h<=0)){G.done=1;later(800,win)}
+}
+act.rub=(_,key)=>{if(key)scrub(0,0,true)};
+
+function thornOut(){if(G.free)return;G.free=1;G.grab=null;const e=$('th');if(e)e.setAttribute('visibility','hidden');snd.found();say('Trn je venku! Hodný pejsek.');later(1700,()=>{G.step=1;views.dog();say('Co dáme pejskovi na tlapku?')})}
+function pull(p){if(G.free||scr!=='dog'||G.step)return;const x=p.x-G.grab.x,y=p.y-G.grab.y-G.pull;setThorn(x,y);if(Math.hypot(x,y)>135)thornOut()}
+act.thorn=()=>{if(G.free||G.step)return;G.pull+=46;setThorn(0,-G.pull);snd.rub();if(G.pull>=135)thornOut()};
+act.heal=t=>{if(G.ok)return;if(t==='naplast'){G.ok=1;G.last=null;snd.found();views.dog();later(1200,win)}else wrong(t,t==='lzice'?'Lžící se jí. Zkus něco jiného.':'Kartáček je na zuby. Zkus něco jiného.')};
+
+act.rail=o=>{if(G.ok)return;if(o!==G.need)return wrong(o,'Tahle kolej nepasuje. Zkus jinou.');G.ok=1;G.last=null;snd.found();views.train();say('Kolej pasuje! Vláček jede!');
+  later(700,()=>{const x0=-250,x1=W/2+420;glide(2600,k=>{const x=x0+(x1-x0)*k*k,u=x/150,y=Math.abs(u)<1?AMP[G.need]*86*(1+Math.cos(Math.PI*u))/2:0;$('tr')?.setAttribute('transform',`translate(${x-x0} ${y})`)},win)})};
+
+const NUM=['jedna','dva','tři','čtyři','pět'];
+act.fuel=i=>{if(G.step||G.used[i])return;G.used[i]=1;G.c++;snd.ok();views.rocket();say(NUM[G.c-1][0].toUpperCase()+NUM[G.c-1].slice(1)+'!');if(G.c===G.n){G.full=1;G.step=1;later(900,()=>{views.rocket();snd.found();say('Nádrž je plná! Zmáčkni start.')})}};
+act.launch=()=>{if(G.count!==undefined)return;let n=5;const t=()=>{G.count=n;views.rocket();if(n){say(NUM[n-1]);tone([[440,0,.15]]);n--;later(1000,t)}else{say('Start!');$('fire').setAttribute('visibility','visible');snd.water();glide(1700,k=>$('rk')?.setAttribute('transform',`translate(0 ${-1300*k*k})`),win)}};t()};
+
+function flow(i,from,to,done){
+  const v=$('v'+i),L=v.getTotalLength();v.setAttribute('visibility','visible');snd.water();
+  glide(1300*(to-from)+200,k=>v.setAttribute('stroke-dasharray',`${L*(from+(to-from)*k)} ${L*2}`),done);
+}
+act.tap=i=>{i=+i;if(G.busy||G.knot||G.wet[i])return;G.busy=1;const e=G.ends[G.to[i]];
+  if(e==='ohen')flow(i,0,.7,()=>{G.busy=0;G.wet[i]=.7;G.knot=3;snd.no();views.hose();say('Voda se zasekla! Je tu uzel. Ťukej na něj, ať se rozváže.')});
+  else flow(i,0,1,()=>{G.busy=0;G.wet[i]=1;st.hose.miss++;save();snd.ok();views.hose();say(e==='kytka'?'Kytička má vodu! Ale kde hoří? Zkus jinou hadici.':'Kachnička se koupe! Ale kde hoří? Zkus jinou hadici.')})};
+act.untie=()=>{if(!G.knot)return;G.knot--;snd.ok();views.hose();if(!G.knot){const i=G.to.indexOf(G.ends.indexOf('ohen'));G.busy=1;flow(i,.7,1,()=>{G.wet[i]=1;G.done=1;views.hose();later(1100,win)})}};
+
+act.stone=s=>{s=+s;if(G.fin)return;const max=Math.max(...G.ord.filter(x=>!G.got.includes(x)));if(s!==max){G.last=s;miss();views.digger();return say('Je tu ještě větší kámen. Najdi ho.')}
+  G.got.push(s);G.last=null;snd.ok();views.digger();if(G.got.length===4){G.fin=1;snd.found();later(1000,win)}else say(G.got.length===3?'A teď poslední!':'Správně! Který je největší teď?')};
+
+act.scoop=f=>{if(G.fin)return;if(f!==G.want[G.have.length]){G.last=f;miss();views.ice();return say('Podívej se na šipku. Jaká barva je tam?')}
+  G.have.push(f);G.last=null;snd.ok();views.ice();if(G.have.length===3){G.fin=1;snd.found();later(1100,win)}else say(ICE[f][1]+'! A co další?')};
+
+const lit=(i,ms=450)=>{G.lit=i;views.piano();const id=G.lid=(G.lid||0)+1;later(ms,()=>{if(G.lid===id){G.lit=null;views.piano()}})};
+act.key=i=>{i=+i;if(G.step>1)return;
+  if(i!==G.bad){tone([[HZ[i],0,.6]]);return lit(i)}
+  if(!G.step){G.step=1;tone([[HZ[i]*1.09,0,.7],[HZ[i]*.94,0,.7]],'sawtooth',.09);lit(i,900);return later(700,()=>say('Tahle zní divně! Ťukej na ni, ať se naladí.'))}
+  G.tune++;const k=1+.09*(1-G.tune/3);tone([[HZ[i]*k,0,.5]],G.tune<3?'sawtooth':'triangle',G.tune<3?.08:.16);
+  if(G.tune<3)return lit(i);
+  G.step=2;say('Naladěno! Poslouchej.');later(1500,()=>{const mel=[0,0,3,3,4,4,3];mel.forEach((n,q)=>later(q*380,()=>{tone([[HZ[n],0,.5]]);lit(n,330)}));later(mel.length*380+500,win)})};
+act.hold=(_,key)=>{if(key)parents();else say('Tohle je pro rodiče.')};
+
+const run=(el,key)=>{const [a,v]=el.dataset.a.split(':');act[a]?.(v,key)};
+S.addEventListener('click',e=>{const b=e.target.closest('.b');if(b&&!held)run(b,e.detail===0)});
+S.addEventListener('keydown',e=>{const b=e.target.closest?.('.b');if(b&&(e.key==='Enter'||e.key===' ')){e.preventDefault();run(b,true)}});
+S.addEventListener('contextmenu',e=>e.preventDefault());
+
+/* čištění tahem prstu */
+let held=false,ht;
+const move=e=>{const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(S.getScreenCTM().inverse());if(G.grab)return pull(p);if(scr!=='dino'||G.step!==2)return;$('brush')?.setAttribute('transform',`translate(${p.x-90} ${p.y+110})`);if(e.buttons||e.pointerType==='touch')scrub(p.x,p.y)};
+S.addEventListener('pointermove',move);
+S.addEventListener('pointerdown',e=>{held=false;if(e.target.closest('[data-a=thorn]'))G.grab=new DOMPoint(e.clientX,e.clientY).matrixTransform(S.getScreenCTM().inverse());move(e);if(e.target.closest('[data-a=hold]'))ht=setTimeout(()=>{held=true;parents()},1500)});
+for(const n of['pointerup','pointercancel','pointerleave'])S.addEventListener(n,()=>{clearTimeout(ht);if(G.grab){G.grab=null;setThorn(0,-(G.pull||0))}});
+S.addEventListener('touchmove',e=>{if(scr==='dino'&&G.step===2)e.preventDefault()},{passive:false});
+
+/* ---------- pro rodiče ---------- */
+function parents(){
+  findVoice();try{synth.cancel()}catch(e){}
+  $('rt').innerHTML='<table><thead><tr><th>Hra</th><th>Spuštěno</th><th>Dohráno</th><th>Pokusů vedle</th><th>Průměr</th></tr></thead><tbody>'+Object.keys(NAMES).map(g=>{const a=st[g];return `<tr><td>${NAMES[g]}</td><td>${a.n}</td><td>${a.ok}</td><td>${a.miss}</td><td>${a.ok?Math.round(a.t/a.ok/1000)+' s':'–'}</td></tr>`}).join('')+'</tbody></table>';
+  $('rv').textContent=voice?'Český hlas: v pořádku.':'Zařízení nemá český hlas. Pokyny se proto píší dole a je potřeba je dítěti číst.';
+  $('bz').textContent=st.mute?'Zapnout zvuk':'Vypnout zvuk';
+  if(!$('r').open)$('r').showModal();
+}
+$('bz').onclick=()=>{st.mute=!st.mute;save();parents()};
+$('bn').onclick=()=>{const m=st.mute;st=zero();st.mute=m;save();parents()};
+$('bx').onclick=()=>$('r').close();
+$('r').addEventListener('close',()=>{held=false;if(scr==='menu')views.menu()});
+
+addEventListener('resize',()=>{if(size()&&views[scr])views[scr]()});
+scr='start';views.start();
+if(/\.github\.io$/.test(location.hostname)&&'serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
