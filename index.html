@@ -43,6 +43,7 @@ body{margin:0;overflow:hidden;background:#CDE8F7;color:#1B2A4E;font:500 17px/1.4
 #r table{width:100%;border-collapse:collapse;margin:12px 0;font-variant-numeric:tabular-nums}
 #r th,#r td{text-align:right;padding:7px 4px;border-bottom:2px solid #CDE8F7}#r th:first-child,#r td:first-child{text-align:left}
 #r button{font:inherit;font-weight:700;min-height:46px;padding:0 18px;border:3px solid #1B2A4E;border-radius:14px;background:#FFC931;color:#1B2A4E;cursor:pointer;margin:4px 6px 4px 0}
+#r select{font:inherit;min-height:46px;max-width:100%;border:3px solid #1B2A4E;border-radius:14px;background:#fff;color:#1B2A4E;padding:0 10px;margin:4px 6px 4px 0}
 #r button.n{background:#fff}
 </style>
 </head>
@@ -54,6 +55,7 @@ body{margin:0;overflow:hidden;background:#CDE8F7;color:#1B2A4E;font:500 17px/1.4
 <p>Co dítě bavilo a kde tápalo. Údaje zůstávají jen v tomto zařízení.</p>
 <div id="rt"></div>
 <p id="rv"></p>
+<p id="rl"><label for="rs">Hlas</label> <select id="rs"></select><button id="rp" type="button" class="n">Přehrát ukázku</button></p>
 <button id="bz" type="button"></button><button id="bn" type="button" class="n">Vynulovat</button><button id="bx" type="button" class="n">Zpět do hry</button>
 </dialog>
 <script>
@@ -73,13 +75,16 @@ const save=()=>{try{localStorage.setItem('servisak',JSON.stringify(st))}catch(e)
 /* ---------- hlas a zvuky ---------- */
 const synth=window.speechSynthesis;
 let voice=null,line='';
-const findVoice=()=>{try{voice=synth.getVoices().find(v=>/^cs/i.test(v.lang))||null}catch(e){}};
+const ZENA=/zuzana|iveta|vlasta|google|jfs|female|žensk/i,MUZ=/jakub|anton[ií]n|\bmale|mužsk/i;
+const rank=v=>(ZENA.test(v.name+v.voiceURI)?2:0)-(MUZ.test(v.name+v.voiceURI)?2:0)+(/enhanced|premium|natural|vylepšen/i.test(v.name+v.voiceURI)?1:0);
+const czech=()=>{try{return synth.getVoices().filter(v=>/^cs/i.test(v.lang)).sort((a,b)=>rank(b)-rank(a))}catch(e){return[]}};
+const findVoice=()=>{const l=czech();voice=l.find(v=>v.voiceURI===st.voice)||l[0]||null};
 findVoice(); if(synth&&synth.addEventListener)synth.addEventListener('voiceschanged',findVoice);
 function say(t){
   line=t; findVoice();
   const can=voice&&!st.mute;
   $('cap').textContent=can?'':t;           // bez českého hlasu se text ukáže dospělému
-  try{synth.cancel(); if(can){const u=new SpeechSynthesisUtterance(t);u.voice=voice;u.lang=voice.lang;u.rate=.92;u.pitch=1.15;synth.speak(u)}}catch(e){}
+  try{synth.cancel(); if(can){const u=new SpeechSynthesisUtterance(t);u.voice=voice;u.lang=voice.lang;u.rate=.82;u.pitch=1;synth.speak(u)}}catch(e){}
 }
 let ac;
 function tone(list,type='triangle',vol=.16){
@@ -430,12 +435,15 @@ S.addEventListener('touchmove',e=>{if(scr==='dino'&&G.step===2)e.preventDefault(
 function parents(){
   findVoice();try{synth.cancel()}catch(e){}
   $('rt').innerHTML='<table><thead><tr><th>Hra</th><th>Spuštěno</th><th>Dohráno</th><th>Pokusů vedle</th><th>Průměr</th></tr></thead><tbody>'+Object.keys(NAMES).map(g=>{const a=st[g];return `<tr><td>${NAMES[g]}</td><td>${a.n}</td><td>${a.ok}</td><td>${a.miss}</td><td>${a.ok?Math.round(a.t/a.ok/1000)+' s':'–'}</td></tr>`}).join('')+'</tbody></table>';
-  $('rv').textContent=voice?'Český hlas: v pořádku.':'Zařízení nemá český hlas. Pokyny se proto píší dole a je potřeba je dítěti číst.';
+  $('rv').textContent=voice?'Vyber hlas, který se Matymu líbí nejvíc. Přednost má ženský.':'Zařízení nemá český hlas. Pokyny se proto píší dole a je potřeba je dítěti číst.';
+  const l=czech();$('rl').hidden=!l.length;$('rs').replaceChildren(...l.map((v,i)=>{const o=new Option(v.name+(ZENA.test(v.name+v.voiceURI)?' (ženský)':MUZ.test(v.name+v.voiceURI)?' (mužský)':''),v.voiceURI);o.selected=v===voice;return o}));
   $('bz').textContent=st.mute?'Zapnout zvuk':'Vypnout zvuk';
   if(!$('r').open)$('r').showModal();
 }
 $('bz').onclick=()=>{st.mute=!st.mute;save();parents()};
-$('bn').onclick=()=>{const m=st.mute;st=zero();st.mute=m;save();parents()};
+$('rp').onclick=()=>{const m=st.mute,l=line;st.mute=false;say('Ahoj, Maty! Robot nesvítí. Pomůžeš mu?');st.mute=m;line=l};
+$('rs').onchange=()=>{st.voice=$('rs').value;save();$('rp').onclick()};
+$('bn').onclick=()=>{const m=st.mute,v=st.voice;st=zero();st.mute=m;if(v)st.voice=v;save();parents()};
 $('bx').onclick=()=>$('r').close();
 $('r').addEventListener('close',()=>{held=false;if(scr==='menu')views.menu()});
 
