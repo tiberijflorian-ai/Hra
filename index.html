@@ -75,16 +75,32 @@ const save=()=>{try{localStorage.setItem('servisak',JSON.stringify(st))}catch(e)
 /* ---------- hlas a zvuky ---------- */
 const synth=window.speechSynthesis;
 let voice=null,line='';
-const ZENA=/zuzana|iveta|vlasta|google|jfs|female|žensk/i,MUZ=/jakub|anton[ií]n|\bmale|mužsk/i;
-const rank=v=>(ZENA.test(v.name+v.voiceURI)?2:0)-(MUZ.test(v.name+v.voiceURI)?2:0)+(/enhanced|premium|natural|vylepšen/i.test(v.name+v.voiceURI)?1:0);
-const czech=()=>{try{return synth.getVoices().filter(v=>/^cs/i.test(v.lang)).sort((a,b)=>rank(b)-rank(a))}catch(e){return[]}};
-const findVoice=()=>{const l=czech();voice=l.find(v=>v.voiceURI===st.voice)||l[0]||null};
+const findVoice=()=>{try{voice=synth.getVoices().find(v=>/^cs/i.test(v.lang))||null}catch(e){}};
 findVoice(); if(synth&&synth.addEventListener)synth.addEventListener('voiceschanged',findVoice);
+/* nahraný hlas: všechny věty jsou za sebou v jednom souboru, VOICES[i].o jsou začátky */
+const TEXTS=["Ahoj, Maty! Kdo potřebuje opravit? Vyber si.", "Maty, kdo potřebuje opravit? Vyber si.", "Tohle je pro rodiče.", "Ahoj, Maty! Robot nesvítí. Pomůžeš mu? Klepni na lupu.", "Klepej na díly. Který je rozbitý?", "Baterie je prázdná! Našli jsme závadu. Klepni na šipku.", "Kabel je přetržený! Našli jsme závadu. Klepni na šipku.", "Žárovka je prasklá! Našli jsme závadu. Klepni na šipku.", "Baterie je v pořádku. Hledej dál.", "Kabel je v pořádku. Hledej dál.", "Žárovka je v pořádku. Hledej dál.", "Která baterie sem patří? Najdi stejný tvar.", "Který kabel sem patří? Najdi stejný tvar.", "Která žárovka sem patří? Najdi stejný tvar.", "Tenhle tvar nepasuje. Zkus jiný.", "Maty, autíčko drncá! Které kolo je píchlé?", "Ano, tohle kolo je píchlé!", "Které nové kolo sem patří?", "Tohle kolo je v pořádku. Zkus druhé.", "Paráda! Teď utáhni všechny šrouby.", "Tohle kolo je moc malé.", "Tohle kolo je moc velké.", "Au, au! Maty, dinosaura bolí zub. Který to je?", "Ano, tenhle bolí! Je špinavý.", "Čím zub vyčistíme?", "Tenhle zub je zdravý. Hledej dál.", "Správně, kartáček! Teď čisti. Jezdi prstem po zubu.", "Ne, ne! Kladivo na zuby nepatří.", "Lžící se jí. Zkus něco jiného.", "Maty, pejsek má v tlapce trn! Chyť ho a vytáhni.", "Trn je venku! Hodný pejsek.", "Co dáme pejskovi na tlapku?", "Kartáček je na zuby. Zkus něco jiného.", "Maty, vláček nemůže dál. Chybí kolej! Která sem patří?", "Tahle kolej nepasuje. Zkus jinou.", "Kolej pasuje! Vláček jede!", "Maty, raketa nemá palivo! Naplň všechna okénka. Klepej na sudy.", "Jedna!", "Dva!", "Tři!", "Čtyři!", "Pět!", "Nádrž je plná! Zmáčkni start.", "Start!", "Maty, hoří! Která hadice vede k ohni? Klepni na kohoutek.", "Voda se zasekla! Je tu uzel. Klepej na něj, ať se rozváže.", "Kytička má vodu! Ale kde hoří? Zkus jinou hadici.", "Kachnička se koupe! Ale kde hoří? Zkus jinou hadici.", "Maty, bagr nakládá kameny. Největší musí první! Který to je?", "Je tu ještě větší kámen. Najdi ho.", "A teď poslední!", "Správně! Který je největší teď?", "Maty, udělej stejnou zmrzlinu! Začni dole.", "Podívej se na šipku. Jaká barva je tam?", "Jahoda! A co další?", "Vanilka! A co další?", "Máta! A co další?", "Borůvka! A co další?", "Maty, piano hraje falešně! Klepej na klávesy a poslouchej. Která zní divně?", "Tahle zní divně! Klepej na ni, ať se naladí.", "Naladěno! Poslouchej.", "Výborně, Maty! Robot zase svítí!", "Výborně, Maty! Autíčko zase jezdí!", "Výborně, Maty! Zoubek je čistý a dinosaurus se směje!", "Výborně, Maty! Pejsek zase běhá!", "Výborně, Maty! Vláček jede dál!", "Výborně, Maty! Raketa letí ke hvězdám!", "Výborně, Maty! Oheň je uhašený!", "Výborně, Maty! Všechny kameny jsou naložené!", "Výborně, Maty! Zmrzlina je hotová. Mňam!", "Výborně, Maty! Piano krásně hraje!"];
+const VOICES=[{"f":"hlas-1.mp3","name":"Hlas 1","o":[0,29736,48888,58464,96264,114072,151872,190008,231168,248976,265272,284424,309120,332304,358680,376152,402528,414120,426384,446376,467544,478968,490224,521304,538272,548520,564648,600096,619584,638232,666456,682080,694344,716352,753648,771456,788256,829752,834288,838320,842352,847392,851424,871584,876960,912072,951384,984816,1018080,1059744,1079064,1087464,1106784,1134840,1156176,1168440,1181376,1193640,1207080,1254792,1282008,1294440,1317456,1341816,1378104,1399776,1421616,1447824,1470168,1499232,1528800,1551648]},{"f":"hlas-2.mp3","name":"Hlas 2","o":[0,28392,46536,54432,92400,108864,145152,177576,216048,232680,248640,267120,288792,310296,334656,350112,374976,385224,395808,414456,434784,443184,452592,482160,497616,506520,520128,552048,569016,586152,612360,625968,636720,656712,690312,706272,722064,761376,766080,769776,773808,778512,781368,799344,803376,834960,872760,904512,936432,974904,992712,999768,1016904,1043448,1062600,1074528,1087296,1098888,1110648,1156848,1183056,1193136,1215480,1240176,1274280,1295448,1316448,1341312,1362648,1390368,1419936,1442112]},{"f":"hlas-3.mp3","name":"Hlas 3","o":[0,31752,51744,61152,100800,119448,158424,192024,234528,251832,268464,288120,312480,335496,361704,379008,406560,417648,429912,449736,471576,481656,492408,525336,543648,553224,568512,605304,624120,642600,672000,687960,700224,722568,758520,775656,792624,835632,840672,844872,848904,853776,857976,878808,883848,919800,960960,995904,1030344,1072344,1092504,1100400,1119048,1147944,1168776,1181208,1194144,1207080,1220856,1271088,1298976,1311240,1335768,1361136,1399776,1422624,1445304,1472688,1495368,1523256,1554840,1578360]}];
+const packs={},el=new Audio();let turn=0,url='';
+const recNo=()=>st.hlas==='tablet'?-1:VOICES[st.hlas]?+st.hlas:0;
+function pack(n){return packs[n]||(packs[n]=fetch(VOICES[n].f).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).catch(()=>{delete packs[n];return null}))}
+/* mobily dovolí zvuk až po prvním dotyku, proto se přehrávač odemkne tichem */
+const quiet='data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=';
+let open1=false;const unlock=()=>{if(open1)return;open1=true;if(!url){el.src=quiet;el.play().catch(()=>{})}};
+addEventListener('pointerup',unlock,true);addEventListener('keydown',unlock,true);
+function hush(){turn++;wait=false;try{el.pause()}catch(e){}try{synth.cancel()}catch(e){}}
+let wait=false;
+const talking=()=>wait||(url&&!el.paused&&!el.ended)||!!(synth&&synth.speaking);
+function device(t){
+  findVoice();const can=voice&&!st.mute;$('cap').textContent=can?'':t;   // bez hlasu se text ukáže dospělému
+  if(can)try{const u=new SpeechSynthesisUtterance(t);u.voice=voice;u.lang=voice.lang;u.rate=.82;u.pitch=1;synth.speak(u)}catch(e){}
+}
 function say(t){
-  line=t; findVoice();
-  const can=voice&&!st.mute;
-  $('cap').textContent=can?'':t;           // bez českého hlasu se text ukáže dospělému
-  try{synth.cancel(); if(can){const u=new SpeechSynthesisUtterance(t);u.voice=voice;u.lang=voice.lang;u.rate=.82;u.pitch=1;synth.speak(u)}}catch(e){}
+  line=t;hush();const n=recNo(),i=TEXTS.indexOf(t),me=turn;
+  if(st.mute||n<0||i<0)return device(t);
+  $('cap').textContent='';wait=true;
+  pack(n).then(b=>{if(me!==turn)return;wait=false;if(!b)return device(t);
+    const o=VOICES[n].o;if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(new Blob([b.slice(o[i],o[i+1])],{type:'audio/mpeg'}));
+    el.src=url;el.play().catch(()=>{if(me===turn)$('cap').textContent=t})});
 }
 let ac;
 function tone(list,type='triangle',vol=.16){
@@ -144,6 +160,8 @@ const maty=(x,y,size)=>`<text class="t" x="${x}" y="${y}" style="font-size:${siz
 /* ---------- řízení obrazovek ---------- */
 let lastKind='',scr='menu',G={},tick=0,started=0;
 function draw(html){const f=document.activeElement?.dataset?.a;S.innerHTML=html;if(f)S.querySelector(`[data-a="${f}"]`)?.focus()}
+/* počká aspoň ms a než hlas domluví */
+const after=(ms,fn)=>{const t=tick,t0=Date.now(),f=()=>{if(t!==tick)return;const d=Date.now()-t0;if(d>=ms&&(!talking()||d>7000))fn();else setTimeout(f,80)};setTimeout(f,ms)};
 const later=(ms,fn)=>{const t=tick;setTimeout(()=>{if(t===tick)fn()},ms)};
 const miss=()=>{st[scr].miss++;save();snd.no()};
 function go(name){tick++;scr=name;G={};if(NAMES[name]){st[name].n++;started=Date.now();save()}views[name]()}
@@ -220,7 +238,7 @@ menu(){
 /* ROBOT */
 robot(){
   if(!G.kind){G.kind=lastKind=mix(['baterie','kabel','zarovka'].filter(k=>k!==lastKind))[0];const sh=mix(['kruh','hvezda','ctverec','trojuhelnik']);G.sh=sh[0];G.opts=mix(sh.slice(0,3));G.step=0;G.seen={};G.out={};
-    say('Ahoj, Maty! Robot nesvítí. Pomůžeš mu? Ťukni na lupu.')}
+    say('Ahoj, Maty! Robot nesvítí. Pomůžeš mu? Klepni na lupu.')}
   if(G.step===0)return draw(bg('#CDE8F7','#2A4B8D',P?940:660)
     +(P?'':`<rect x="60" y="170" width="330" height="490" rx="24" fill="#8CC4E2"/><rect x="84" y="194" width="282" height="466" rx="14" fill="${K}"/><circle cx="146" cy="290" r="30" fill="#FFF3C4"/>`)+at(P?60:130,P?480:200,robot(false),1.05)
     +at(P?230:560,P?170:150,`<path d="${P?'M110 10H460a50 50 0 0 1 50 50V230a50 50 0 0 1-50 50H210L120 340 130 280H110a50 50 0 0 1-50-50V60a50 50 0 0 1 50-50z':'M110 10H460a50 50 0 0 1 50 50V230a50 50 0 0 1-50 50H110a50 50 0 0 1-50-50V200L8 190 60 140V60a50 50 0 0 1 50-50z'}" fill="#fff" class="o"/><g transform="translate(285 140)"><path d="M-28 34Q-62 6-62-28a62 62 0 0 1 124 0q0 34-34 62zM-26 54h52M-18 74h36" fill="#D5DDEA" class="o"/><path d="M-90-96 90 92" stroke="#E4572E" stroke-width="18" stroke-linecap="round"/></g>`)
@@ -283,7 +301,7 @@ train(){
 
 /* RAKETA: spočítej palivo, odstartuj */
 rocket(){
-  if(!G.n){G.n=st.rocket.ok?2+rnd(4):2+rnd(2);G.c=0;G.used={};G.step=0;say('Maty, raketa nemá palivo! Naplň všechna okénka. Ťukej na sudy.')}
+  if(!G.n){G.n=st.rocket.ok?2+rnd(4):2+rnd(2);G.c=0;G.used={};G.step=0;say('Maty, raketa nemá palivo! Naplň všechna okénka. Klepej na sudy.')}
   const cells=[...Array(G.n)].map((_,i)=>`<rect x="-58" y="${118-i*42}" width="116" height="34" rx="9" fill="${i<G.c?'#1E9E8A':'#D5DDEA'}" class="o" style="stroke-width:7"/>`).join('');
   const rx=P?410:330,ry=P?430:410;
   draw(bg('#26365F',G.step?'#6C7A99':'#2A4B8D',P?690:660)+[...Array(24)].map((_,i)=>`<circle cx="${(i*211)%W}" cy="${(i*131)%(P?640:600)}" r="${3+i%3}" fill="#FFF3C4"/>`).join('')
@@ -294,7 +312,7 @@ rocket(){
 
 /* HASIČI */
 hose(){
-  if(!G.ends){G.ends=mix(['ohen','kytka','kachna']);do G.to=mix([0,1,2]);while(G.to[0]===0&&G.to[1]===1);G.wet={};G.knot=0;say('Maty, hoří! Která hadice vede k ohni? Ťukni na kohoutek.')}
+  if(!G.ends){G.ends=mix(['ohen','kytka','kachna']);do G.to=mix([0,1,2]);while(G.to[0]===0&&G.to[1]===1);G.wet={};G.knot=0;say('Maty, hoří! Která hadice vede k ohni? Klepni na kohoutek.')}
   const Y=P?[530,760,990]:[240,440,650],X0=P?90:440,X1=P?610:900,XE=P?710:1010,dx=X1-X0,same=st.hose.ok>0,col=same?['#FFC931','#FFC931','#FFC931']:['#FFC931','#FF9DB5','#7FD6C2'];
   const Q=i=>`M${X0+12} ${Y[i]}C ${X0+dx*.65} ${Y[i]} ${X0+dx*.22} ${Y[G.to[i]]} ${X1} ${Y[G.to[i]]}`;
   const end={
@@ -330,7 +348,7 @@ ice(){
 
 /* PIANO: najdi falešnou klávesu, nalaď ji */
 piano(){
-  if(G.bad===undefined){G.bad=rnd(5);G.tune=0;G.step=0;say('Maty, piano hraje falešně! Ťukej na klávesy a poslouchej. Která zní divně?')}
+  if(G.bad===undefined){G.bad=rnd(5);G.tune=0;G.step=0;say('Maty, piano hraje falešně! Klepej na klávesy a poslouchej. Která zní divně?')}
   const m=W/2,y=P?700:500,w=P?146:170,h=360;
   draw(bg('#CDE8F7','#B5703C',P?1000:740)+`<rect x="${m-w*2.5-50}" y="${y-h/2-170}" width="${w*5+100}" height="${h+230}" rx="50" fill="#8A5A2B" class="o"/>${dot(m-70,y-h/2-100,14)+dot(m+70,y-h/2-100,14)}<path d="${G.step>1?`M${m-30} ${y-h/2-76}q30 32 60 0`:`M${m-30} ${y-h/2-58}q30-26 60 0`}" fill="none" class="o"/>`
    +HZ.map((_,i)=>{const bad=i===G.bad&&G.step===1;return btn('key:'+i,m+(i-2)*w,y,'Klávesa '+(i+1),`<rect x="${-w/2}" y="${-h/2}" width="${w}" height="${h}" rx="18" fill="${G.lit===i?'#FFC931':bad?'#FFD0B0':'#fff'}" class="o"/>${bad?at(0,95,`<g class="p"><circle r="54" fill="#FFC931" class="o"/><path d="M-22 26 10-8M4-26a22 22 0 1 0 24 24L12-4 6-12z" fill="#fff" class="o" style="stroke-width:8"/></g>`):G.lit===i?at(0,95,'<path d="M-14 26V-30L26-38V16" fill="none" class="o"/><circle cx="-25" cy="28" r="13" fill="#E4572E" class="o" style="stroke-width:5"/><circle cx="15" cy="18" r="13" fill="#E4572E" class="o" style="stroke-width:5"/>'):''}`,bad&&G.lit===i?'w':'')}).join('')
@@ -360,18 +378,18 @@ const dirt=[[-110,-130],[60,-170],[130,-30],[-30,-20]].map(([x,y],i)=>`<g class=
 
 /* ---------- akce ---------- */
 const wrong=(k,t)=>{G.out&&(G.out[k]=1);G.last=k;miss();views[scr]();say(t)};
-act.look=()=>{G.step=1;snd.ok();views.robot();say('Ťukej na díly. Který je rozbitý?')};
+act.look=()=>{G.step=1;snd.ok();views.robot();say('Klepej na díly. Který je rozbitý?')};
 act.test=k=>{if(G.seen[G.kind]&&k!==G.kind)return;G.seen[k]=1;views.robot();
-  if(k===G.kind){snd.found();say({baterie:'Baterie je prázdná! Našli jsme závadu.',kabel:'Kabel je přetržený! Našli jsme závadu.',zarovka:'Žárovka je prasklá! Našli jsme závadu.'}[k]+' Ťukni na šipku.')}
+  if(k===G.kind){snd.found();say({baterie:'Baterie je prázdná! Našli jsme závadu.',kabel:'Kabel je přetržený! Našli jsme závadu.',zarovka:'Žárovka je prasklá! Našli jsme závadu.'}[k]+' Klepni na šipku.')}
   else{snd.ok();say({baterie:'Baterie je v pořádku.',kabel:'Kabel je v pořádku.',zarovka:'Žárovka je v pořádku.'}[k]+' Hledej dál.')}};
 act.fix=()=>{G.step=2;G.last=null;views.robot();say({baterie:'Která baterie sem patří?',kabel:'Který kabel sem patří?',zarovka:'Která žárovka sem patří?'}[G.kind]+' Najdi stejný tvar.')};
 act.pick=o=>{if(G.step!==2)return;if(o===G.sh){G.step=3;G.last=null;snd.found();views.robot();later(1000,win)}else wrong(o,'Tenhle tvar nepasuje. Zkus jiný.')};
 
-act.wheel=i=>{i=+i;if(G.found)return;G.last=i;if(i===G.bad){G.found=1;snd.found();views.car();say('Ano, tohle kolo je píchlé!');later(1700,()=>{G.step=1;G.last=null;views.car();say('Které nové kolo sem patří?')})}else{miss();views.car();say('Tohle kolo je v pořádku. Zkus druhé.')}};
+act.wheel=i=>{i=+i;if(G.found)return;G.last=i;if(i===G.bad){G.found=1;snd.found();views.car();say('Ano, tohle kolo je píchlé!');after(700,()=>{G.step=1;G.last=null;views.car();say('Které nové kolo sem patří?')})}else{miss();views.car();say('Tohle kolo je v pořádku. Zkus druhé.')}};
 act.size=o=>{o=+o;if(G.ok)return;if(o===G.need){G.ok=1;G.last=null;snd.found();views.car();later(1100,()=>{G.step=2;views.car();say('Paráda! Teď utáhni všechny šrouby.')})}else wrong(o,o<G.need?'Tohle kolo je moc malé.':'Tohle kolo je moc velké.')};
 act.bolt=i=>{if(G.bolt[i]||G.fin)return;G.bolt[i]=1;G.last=+i;snd.ok();views.car();if(Object.keys(G.bolt).length===4){G.fin=1;later(800,win)}};
 
-act.tooth=i=>{i=+i;if(G.found)return;G.last=i;if(i===G.bad){G.found=1;snd.found();views.dino();say('Ano, tenhle bolí! Je špinavý.');later(1700,()=>{G.step=1;G.last=null;views.dino();say('Čím zub vyčistíme?')})}else{G.seen[i]=1;miss();views.dino();say('Tenhle zub je zdravý. Hledej dál.')}};
+act.tooth=i=>{i=+i;if(G.found)return;G.last=i;if(i===G.bad){G.found=1;snd.found();views.dino();say('Ano, tenhle bolí! Je špinavý.');after(700,()=>{G.step=1;G.last=null;views.dino();say('Čím zub vyčistíme?')})}else{G.seen[i]=1;miss();views.dino();say('Tenhle zub je zdravý. Hledej dál.')}};
 act.tool=t=>{if(t==='kartacek'){G.step=2;snd.ok();views.dino();say('Správně, kartáček! Teď čisti. Jezdi prstem po zubu.')}else wrong(t,t==='kladivo'?'Ne, ne! Kladivo na zuby nepatří.':'Lžící se jí. Zkus něco jiného.')};
 function scrub(x,y,force){
   if(scr!=='dino'||G.step!==2||G.done)return;
@@ -382,7 +400,7 @@ function scrub(x,y,force){
 }
 act.rub=(_,key)=>{if(key)scrub(0,0,true)};
 
-function thornOut(){if(G.free)return;G.free=1;G.grab=null;const e=$('th');if(e)e.setAttribute('visibility','hidden');snd.found();say('Trn je venku! Hodný pejsek.');later(1700,()=>{G.step=1;views.dog();say('Co dáme pejskovi na tlapku?')})}
+function thornOut(){if(G.free)return;G.free=1;G.grab=null;const e=$('th');if(e)e.setAttribute('visibility','hidden');snd.found();say('Trn je venku! Hodný pejsek.');after(700,()=>{G.step=1;views.dog();say('Co dáme pejskovi na tlapku?')})}
 function pull(p){if(G.free||scr!=='dog'||G.step)return;const x=p.x-G.grab.x,y=p.y-G.grab.y-G.pull;setThorn(x,y);if(Math.hypot(x,y)>135)thornOut()}
 act.thorn=()=>{if(G.free||G.step)return;G.pull+=46;setThorn(0,-G.pull);snd.rub();if(G.pull>=135)thornOut()};
 act.heal=t=>{if(G.ok)return;if(t==='naplast'){G.ok=1;G.last=null;snd.found();views.dog();later(1200,win)}else wrong(t,t==='lzice'?'Lžící se jí. Zkus něco jiného.':'Kartáček je na zuby. Zkus něco jiného.')};
@@ -391,15 +409,15 @@ act.rail=o=>{if(G.ok)return;if(o!==G.need)return wrong(o,'Tahle kolej nepasuje. 
   later(700,()=>{const x0=-250,x1=W/2+420;glide(2600,k=>{const x=x0+(x1-x0)*k*k,u=x/150,y=Math.abs(u)<1?AMP[G.need]*86*(1+Math.cos(Math.PI*u))/2:0;$('tr')?.setAttribute('transform',`translate(${x-x0} ${y})`)},win)})};
 
 const NUM=['jedna','dva','tři','čtyři','pět'];
-act.fuel=i=>{if(G.step||G.used[i])return;G.used[i]=1;G.c++;snd.ok();views.rocket();say(NUM[G.c-1][0].toUpperCase()+NUM[G.c-1].slice(1)+'!');if(G.c===G.n){G.full=1;G.step=1;later(900,()=>{views.rocket();snd.found();say('Nádrž je plná! Zmáčkni start.')})}};
-act.launch=()=>{if(G.count!==undefined)return;let n=5;const t=()=>{G.count=n;views.rocket();if(n){say(NUM[n-1]);tone([[440,0,.15]]);n--;later(1000,t)}else{say('Start!');$('fire').setAttribute('visibility','visible');snd.water();glide(1700,k=>$('rk')?.setAttribute('transform',`translate(0 ${-1300*k*k})`),win)}};t()};
+act.fuel=i=>{if(G.step||G.used[i])return;G.used[i]=1;G.c++;snd.ok();views.rocket();say(NUM[G.c-1][0].toUpperCase()+NUM[G.c-1].slice(1)+'!');if(G.c===G.n){G.full=1;G.step=1;after(500,()=>{views.rocket();snd.found();say('Nádrž je plná! Zmáčkni start.')})}};
+act.launch=()=>{if(G.count!==undefined)return;let n=5;const t=()=>{G.count=n;views.rocket();if(n){say(NUM[n-1][0].toUpperCase()+NUM[n-1].slice(1)+'!');tone([[440,0,.15]]);n--;later(1000,t)}else{say('Start!');$('fire').setAttribute('visibility','visible');snd.water();glide(1700,k=>$('rk')?.setAttribute('transform',`translate(0 ${-1300*k*k})`),win)}};t()};
 
 function flow(i,from,to,done){
   const v=$('v'+i),L=v.getTotalLength();v.setAttribute('visibility','visible');snd.water();
   glide(1300*(to-from)+200,k=>v.setAttribute('stroke-dasharray',`${L*(from+(to-from)*k)} ${L*2}`),done);
 }
 act.tap=i=>{i=+i;if(G.busy||G.knot||G.wet[i])return;G.busy=1;const e=G.ends[G.to[i]];
-  if(e==='ohen')flow(i,0,.7,()=>{G.busy=0;G.wet[i]=.7;G.knot=3;snd.no();views.hose();say('Voda se zasekla! Je tu uzel. Ťukej na něj, ať se rozváže.')});
+  if(e==='ohen')flow(i,0,.7,()=>{G.busy=0;G.wet[i]=.7;G.knot=3;snd.no();views.hose();say('Voda se zasekla! Je tu uzel. Klepej na něj, ať se rozváže.')});
   else flow(i,0,1,()=>{G.busy=0;G.wet[i]=1;st.hose.miss++;save();snd.ok();views.hose();say(e==='kytka'?'Kytička má vodu! Ale kde hoří? Zkus jinou hadici.':'Kachnička se koupe! Ale kde hoří? Zkus jinou hadici.')})};
 act.untie=()=>{if(!G.knot)return;G.knot--;snd.ok();views.hose();if(!G.knot){const i=G.to.indexOf(G.ends.indexOf('ohen'));G.busy=1;flow(i,.7,1,()=>{G.wet[i]=1;G.done=1;views.hose();later(1100,win)})}};
 
@@ -412,10 +430,10 @@ act.scoop=f=>{if(G.fin)return;if(f!==G.want[G.have.length]){G.last=f;miss();view
 const lit=(i,ms=450)=>{G.lit=i;views.piano();const id=G.lid=(G.lid||0)+1;later(ms,()=>{if(G.lid===id){G.lit=null;views.piano()}})};
 act.key=i=>{i=+i;if(G.step>1)return;
   if(i!==G.bad){tone([[HZ[i],0,.6]]);return lit(i)}
-  if(!G.step){G.step=1;tone([[HZ[i]*1.09,0,.7],[HZ[i]*.94,0,.7]],'sawtooth',.09);lit(i,900);return later(700,()=>say('Tahle zní divně! Ťukej na ni, ať se naladí.'))}
+  if(!G.step){G.step=1;tone([[HZ[i]*1.09,0,.7],[HZ[i]*.94,0,.7]],'sawtooth',.09);lit(i,900);return later(700,()=>say('Tahle zní divně! Klepej na ni, ať se naladí.'))}
   G.tune++;const k=1+.09*(1-G.tune/3);tone([[HZ[i]*k,0,.5]],G.tune<3?'sawtooth':'triangle',G.tune<3?.08:.16);
   if(G.tune<3)return lit(i);
-  G.step=2;say('Naladěno! Poslouchej.');later(1500,()=>{const mel=[0,0,3,3,4,4,3];mel.forEach((n,q)=>later(q*380,()=>{tone([[HZ[n],0,.5]]);lit(n,330)}));later(mel.length*380+500,win)})};
+  G.step=2;say('Naladěno! Poslouchej.');after(900,()=>{const mel=[0,0,3,3,4,4,3];mel.forEach((n,q)=>later(q*380,()=>{tone([[HZ[n],0,.5]]);lit(n,330)}));later(mel.length*380+500,win)})};
 act.hold=(_,key)=>{if(key)parents();else say('Tohle je pro rodiče.')};
 
 const run=(el,key)=>{const [a,v]=el.dataset.a.split(':');act[a]?.(v,key)};
@@ -433,21 +451,23 @@ S.addEventListener('touchmove',e=>{if(scr==='dino'&&G.step===2)e.preventDefault(
 
 /* ---------- pro rodiče ---------- */
 function parents(){
-  findVoice();try{synth.cancel()}catch(e){}
+  findVoice();hush();
   $('rt').innerHTML='<table><thead><tr><th>Hra</th><th>Spuštěno</th><th>Dohráno</th><th>Pokusů vedle</th><th>Průměr</th></tr></thead><tbody>'+Object.keys(NAMES).map(g=>{const a=st[g];return `<tr><td>${NAMES[g]}</td><td>${a.n}</td><td>${a.ok}</td><td>${a.miss}</td><td>${a.ok?Math.round(a.t/a.ok/1000)+' s':'–'}</td></tr>`}).join('')+'</tbody></table>';
-  $('rv').textContent=voice?'Vyber hlas, který se Matymu líbí nejvíc. Přednost má ženský.':'Zařízení nemá český hlas. Pokyny se proto píší dole a je potřeba je dítěti číst.';
-  const l=czech();$('rl').hidden=!l.length;$('rs').replaceChildren(...l.map((v,i)=>{const o=new Option(v.name+(ZENA.test(v.name+v.voiceURI)?' (ženský)':MUZ.test(v.name+v.voiceURI)?' (mužský)':''),v.voiceURI);o.selected=v===voice;return o}));
+  $('rv').textContent='Vyber hlas, který se Matymu líbí nejvíc.';
+  const opts=VOICES.map((v,i)=>[v.name,String(i)]);if(voice)opts.push(['Hlas z tabletu','tablet']);
+  $('rs').replaceChildren(...opts.map(([n,v])=>new Option(n,v,false,v===(recNo()<0?'tablet':String(recNo())))));
   $('bz').textContent=st.mute?'Zapnout zvuk':'Vypnout zvuk';
   if(!$('r').open)$('r').showModal();
 }
-$('bz').onclick=()=>{st.mute=!st.mute;save();parents()};
-$('rp').onclick=()=>{const m=st.mute,l=line;st.mute=false;say('Ahoj, Maty! Robot nesvítí. Pomůžeš mu?');st.mute=m;line=l};
-$('rs').onchange=()=>{st.voice=$('rs').value;save();$('rp').onclick()};
-$('bn').onclick=()=>{const m=st.mute,v=st.voice;st=zero();st.mute=m;if(v)st.voice=v;save();parents()};
-$('bx').onclick=()=>$('r').close();
+$('bz').onclick=()=>{st.mute=!st.mute;hush();save();parents()};
+$('rp').onclick=()=>{const m=st.mute,l=line;st.mute=false;say('Ahoj, Maty! Robot nesvítí. Pomůžeš mu? Klepni na lupu.');st.mute=m;line=l};
+$('rs').onchange=()=>{st.hlas=$('rs').value;save();$('rp').onclick()};
+$('bn').onclick=()=>{const m=st.mute,v=st.hlas;st=zero();st.mute=m;if(v)st.hlas=v;save();parents()};
+$('bx').onclick=()=>{hush();$('r').close()};
 $('r').addEventListener('close',()=>{held=false;if(scr==='menu')views.menu()});
 
 addEventListener('resize',()=>{if(size()&&views[scr])views[scr]()});
+if(recNo()>=0)pack(recNo());
 scr='start';views.start();
 if(/\.github\.io$/.test(location.hostname)&&'serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
